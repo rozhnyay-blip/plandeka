@@ -17,9 +17,9 @@ export function DensityCard({ d }: { d: AdminDensity }) {
   const valid = p >= 1 && p <= 10000 && (c === null || (c >= 0 && c <= 10000));
   const priceChanged = p !== d.pricePerM2;
   const dirty = priceChanged || c !== d.costPerM2;
-  // Націнка рахується від собівартості: (ціна − собівартість) / собівартість.
+  // Чистий прибуток у % від ціни продажу: (ціна − собівартість) / ціна.
   const profitPerM2 = c !== null && p > 0 ? Math.round((p - c) * 100) / 100 : null;
-  const markup = profitPerM2 !== null && c !== null && c > 0 ? (profitPerM2 / c) * 100 : null;
+  const profitPct = profitPerM2 !== null ? (profitPerM2 / p) * 100 : null;
   const pct = (v: number) => v.toLocaleString('uk-UA', { maximumFractionDigits: 1 });
 
   const save = () =>
@@ -52,8 +52,8 @@ export function DensityCard({ d }: { d: AdminDensity }) {
       <p className="mt-2 text-xs text-muted-foreground">
         {profitPerM2 !== null ? (
           <>
-            {markup !== null && <>Націнка: <b className="font-num text-foreground">{pct(markup)}%</b> · </>}
-            Прибуток: <b className="font-num text-foreground">{profitPerM2.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} грн</b> з кожного м²
+            Чистий прибуток: <b className="font-num text-foreground">{profitPerM2.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} грн</b> з м²
+            {profitPct !== null && <> · <b className="font-num text-foreground">{pct(profitPct)}%</b> від ціни</>}
           </>
         ) : 'Вкажіть собівартість — і кабінет порахує прибуток.'}
       </p>
