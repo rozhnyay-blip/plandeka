@@ -1,6 +1,6 @@
-# [Project name]
+# Тенти PLANDEKA
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Ukrainian-language online shop for grey Polish PLANDEKA tarps with eyelets: pick size + density, add to cart, order with Nova Poshta delivery.
 
 ## Run & Operate
 
@@ -22,19 +22,25 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Storefront: `artifacts/tent-shop` (served at `/`), seller photos in `public/photos/`
+- API contract: `lib/api-spec/openapi.yaml`; routes in `artifacts/api-server/src/routes/` (catalog, orders)
+- DB schema: `lib/db/src/schema/` (densities, tent_sizes, orders)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Prices are never stored per size: price = width × length × density price per m², rounded (server-side, `lib/pricing.ts`). Change prices by editing the `densities` table.
+- Server recomputes order totals; client cart (localStorage) only sends sizeId/density/quantity.
+- Order numbers are random `PL-XXXXXXXX` codes (not sequential) because the confirmation page exposes customer phone/address.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Catalog: 14 sizes (2×3 to 15×20 m), densities 120 г/м² (26 грн/м²) and 160 г/м² (36 грн/м²)
+- Cart, checkout (name, phone, city, Nova Poshta branch, COD or prepay), order confirmation page
+- No admin view of orders yet; orders live in the `orders` table
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- User writes in Ukrainian; all site text must be Ukrainian. No seller phone number known yet — don't invent one.
 
 ## Gotchas
 

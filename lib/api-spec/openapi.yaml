@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: catalog
+    description: Tarp catalog (sizes and densities)
+  - name: orders
+    description: Customer orders
 paths:
   /healthz:
     get:
@@ -24,6 +28,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /catalog:
+    get:
+      operationId: getCatalog
+      tags: [catalog]
+      summary: Full catalog of densities and sizes with computed prices
+      responses:
+        "200":
+          description: Catalog
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Catalog"
+  /catalog/summary:
+    get:
+      operationId: getCatalogSummary
+      tags: [catalog]
+      summary: Short store summary for hero/trust sections
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogSummary"
+  /orders:
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Place an order (prices are computed on the server)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderInput"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Invalid order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /orders/{orderNumber}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get an order confirmation by its public order number
+      parameters:
+        - name: orderNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +109,174 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    Density:
+      type: object
+      required: [grams, pricePerM2, title, description]
+      properties:
+        grams:
+          type: integer
+          description: Material density in g/m2 (120 or 160)
+        pricePerM2:
+          type: number
+          description: Price in UAH per square meter
+        title:
+          type: string
+          description: Short name, e.g. "Стандарт" or "Посилений"
+        description:
+          type: string
+    SizePrice:
+      type: object
+      required: [densityGrams, price]
+      properties:
+        densityGrams:
+          type: integer
+        price:
+          type: number
+          description: Total price in UAH for this size at this density
+    TentSize:
+      type: object
+      required: [id, width, length, area, popular, prices]
+      properties:
+        id:
+          type: integer
+        width:
+          type: number
+          description: Width in meters
+        length:
+          type: number
+          description: Length in meters
+        area:
+          type: number
+          description: Area in square meters
+        popular:
+          type: boolean
+        prices:
+          type: array
+          items:
+            $ref: "#/components/schemas/SizePrice"
+    Catalog:
+      type: object
+      required: [densities, sizes]
+      properties:
+        densities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Density"
+        sizes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TentSize"
+    CatalogSummary:
+      type: object
+      required: [sizesCount, minPrice, maxArea, minPricePerM2, ordersCount]
+      properties:
+        sizesCount:
+          type: integer
+        minPrice:
+          type: number
+          description: Cheapest tarp total price in UAH
+        maxArea:
+          type: number
+          description: Largest tarp area in m2
+        minPricePerM2:
+          type: number
+        ordersCount:
+          type: integer
+    OrderItemInput:
+      type: object
+      required: [sizeId, densityGrams, quantity]
+      properties:
+        sizeId:
+          type: integer
+        densityGrams:
+          type: integer
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+    OrderInput:
+      type: object
+      required: [customerName, phone, city, novaPoshtaBranch, paymentMethod, items]
+      properties:
+        customerName:
+          type: string
+          minLength: 2
+        phone:
+          type: string
+          minLength: 10
+        city:
+          type: string
+          minLength: 2
+        novaPoshtaBranch:
+          type: string
+          minLength: 1
+          description: Nova Poshta branch or parcel locker number/address
+        paymentMethod:
+          type: string
+          enum: [cod, prepay]
+          description: cod = накладений платіж, prepay = передоплата на картку
+        comment:
+          type: string
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/OrderItemInput"
+    OrderItem:
+      type: object
+      required: [sizeId, width, length, area, densityGrams, quantity, unitPrice, lineTotal]
+      properties:
+        sizeId:
+          type: integer
+        width:
+          type: number
+        length:
+          type: number
+        area:
+          type: number
+        densityGrams:
+          type: integer
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        lineTotal:
+          type: number
+    Order:
+      type: object
+      required:
+        [orderNumber, customerName, phone, city, novaPoshtaBranch, paymentMethod, status, items, total, createdAt]
+      properties:
+        orderNumber:
+          type: string
+        customerName:
+          type: string
+        phone:
+          type: string
+        city:
+          type: string
+        novaPoshtaBranch:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [cod, prepay]
+        comment:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [new, confirmed, shipped, completed, cancelled]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        total:
+          type: number
+        createdAt:
+          type: string
+          format: date-time

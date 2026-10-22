@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Тенти PLANDEKA"
+description = "Інтернет-магазин сірих тентів (брезентів) PLANDEKA з Польщі з люверсами по периметру. Покупець обирає розмір (від 2×3 до 15×20 м) і щільність (120 або 160 г/м²), бачить ціну, додає в кошик і оформлює замовлення з доставкою Новою Поштою."
+version = "1.0.0"
+id = "artifacts/tent-shop"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18431
+
+[services.development]
+run = "pnpm --filter @workspace/tent-shop run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tent-shop", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/tent-shop/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18431"
+BASE_PATH = "/"
