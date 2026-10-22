@@ -5,6 +5,18 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PaymentDetails {
+  enabled: boolean;
+  /** @maxLength 120 */
+  recipient: string;
+  /** @maxLength 40 */
+  account: string;
+  /** @maxLength 120 */
+  bank: string;
+  /** @maxLength 1000 */
+  instructions: string;
+}
+
 export interface DeliveryOption {
   ref: string;
   label: string;
@@ -150,6 +162,11 @@ export interface Order {
   paymentMethod: OrderPaymentMethod;
   /** @nullable */
   comment?: string | null;
+  /**
+     * Full payment manually verified by owner; not a bank confirmation
+     * @nullable
+     */
+  paidAt: string | null;
   status: OrderStatus;
   items: OrderItem[];
   total: number;
@@ -309,6 +326,8 @@ export const AdminOrderUpdateStatus = {
 } as const;
 
 export interface AdminOrderUpdate {
+  /** Owner manually verified full payment; false clears the mark */
+  isPaid?: boolean;
   status?: AdminOrderUpdateStatus;
   /**
      * @maxLength 2000

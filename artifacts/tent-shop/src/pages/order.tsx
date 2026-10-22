@@ -3,10 +3,11 @@ import { PhoneCall } from 'lucide-react';
 import { useGetOrder, getGetOrderQueryKey } from '@workspace/api-client-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { uah, fmtM } from '@/lib/cart';
+import { ManualPayment } from '@/components/manual-payment';
 
 export default function OrderPage() {
   const { orderNumber = '' } = useParams<{ orderNumber: string }>();
-  const q = useGetOrder(orderNumber, { query: { enabled: !!orderNumber, queryKey: getGetOrderQueryKey(orderNumber) } });
+  const q = useGetOrder(orderNumber, { query: { enabled: !!orderNumber, queryKey: getGetOrderQueryKey(orderNumber), refetchInterval: 15000 } });
   const o = q.data;
 
   if (q.isLoading) return <div className="mx-auto max-w-2xl space-y-4 px-4 py-16"><Skeleton className="h-40" /><Skeleton className="h-64" /></div>;
@@ -48,7 +49,7 @@ export default function OrderPage() {
           ))}
         </ul>
         <div className="flex items-baseline justify-between border-t-2 border-dashed border-border p-4">
-          <span className="font-bold">До сплати</span>
+          <span className="font-bold">{o.paidAt || o.status === 'cancelled' ? 'Сума замовлення' : 'До сплати'}</span>
           <span className="font-num text-3xl font-bold text-primary" data-testid="text-order-total">{uah(o.total)}</span>
         </div>
       </div>
@@ -56,10 +57,12 @@ export default function OrderPage() {
       <dl className="rise mt-6 grid gap-4 rounded-sm border-2 border-border bg-card p-5 sm:grid-cols-2" style={{ animationDelay: '.2s' }}>
         <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Місто</dt><dd className="font-bold">{o.city}</dd></div>
         <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Нова Пошта</dt><dd className="font-bold">{o.novaPoshtaBranch}</dd></div>
-        <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Оплата</dt><dd className="font-bold">{o.paymentMethod === 'cod' ? 'Накладений платіж' : 'Передоплата на картку'}</dd></div>
+        <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Оплата</dt><dd className="font-bold">{o.paymentMethod === 'cod' ? 'Накладений платіж' : 'Передоплата за реквізитами'}</dd></div>
         <div><dt className="text-xs uppercase tracking-wider text-muted-foreground">Дата</dt><dd className="font-bold">{new Date(o.createdAt).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short' })}</dd></div>
         {o.comment && <div className="sm:col-span-2"><dt className="text-xs uppercase tracking-wider text-muted-foreground">Коментар</dt><dd>{o.comment}</dd></div>}
       </dl>
+
+      <ManualPayment order={o} />
 
       <Link href="/" data-testid="link-home-after-order" className="mt-8 block rounded-sm bg-primary py-4 text-center font-bold text-primary-foreground">Повернутися до каталогу</Link>
     </div>

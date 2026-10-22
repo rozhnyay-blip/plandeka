@@ -44,6 +44,7 @@ export * from './orderItem';
 export * from './orderItemInput';
 export * from './orderPaymentMethod';
 export * from './orderStatus';
+export * from './paymentDetails';
 export * from './searchDeliveryBranchesParams';
 export * from './searchDeliveryCitiesParams';
 export * from './sizeInterest';

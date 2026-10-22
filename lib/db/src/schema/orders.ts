@@ -28,6 +28,7 @@ export const ordersTable = pgTable("orders", {
   city: text("city").notNull(),
   novaPoshtaBranch: text("nova_poshta_branch").notNull(),
   paymentMethod: text("payment_method", { enum: ["cod", "prepay"] }).notNull(),
+  paidAt: timestamp("paid_at", { withTimezone: true }),
   comment: text("comment"),
   status: text("status", {
     enum: ["new", "confirmed", "shipped", "completed", "cancelled"],

@@ -8,6 +8,84 @@
 import * as zod from 'zod';
 
 
+/**
+ * @summary Public manual transfer instructions (blank when disabled)
+ */
+export const getPaymentDetailsResponseRecipientMax = 120;
+
+export const getPaymentDetailsResponseAccountMax = 40;
+
+export const getPaymentDetailsResponseBankMax = 120;
+
+export const getPaymentDetailsResponseInstructionsMax = 1000;
+
+
+
+export const GetPaymentDetailsResponse = zod.object({
+  "enabled": zod.boolean(),
+  "recipient": zod.string().max(getPaymentDetailsResponseRecipientMax),
+  "account": zod.string().max(getPaymentDetailsResponseAccountMax),
+  "bank": zod.string().max(getPaymentDetailsResponseBankMax),
+  "instructions": zod.string().max(getPaymentDetailsResponseInstructionsMax)
+})
+
+
+export const getAdminPaymentDetailsResponseRecipientMax = 120;
+
+export const getAdminPaymentDetailsResponseAccountMax = 40;
+
+export const getAdminPaymentDetailsResponseBankMax = 120;
+
+export const getAdminPaymentDetailsResponseInstructionsMax = 1000;
+
+
+
+export const GetAdminPaymentDetailsResponse = zod.object({
+  "enabled": zod.boolean(),
+  "recipient": zod.string().max(getAdminPaymentDetailsResponseRecipientMax),
+  "account": zod.string().max(getAdminPaymentDetailsResponseAccountMax),
+  "bank": zod.string().max(getAdminPaymentDetailsResponseBankMax),
+  "instructions": zod.string().max(getAdminPaymentDetailsResponseInstructionsMax)
+})
+
+
+export const updateAdminPaymentDetailsBodyRecipientMax = 120;
+
+export const updateAdminPaymentDetailsBodyAccountMax = 40;
+
+export const updateAdminPaymentDetailsBodyBankMax = 120;
+
+export const updateAdminPaymentDetailsBodyInstructionsMax = 1000;
+
+
+
+export const UpdateAdminPaymentDetailsBody = zod.object({
+  "enabled": zod.boolean(),
+  "recipient": zod.string().max(updateAdminPaymentDetailsBodyRecipientMax),
+  "account": zod.string().max(updateAdminPaymentDetailsBodyAccountMax),
+  "bank": zod.string().max(updateAdminPaymentDetailsBodyBankMax),
+  "instructions": zod.string().max(updateAdminPaymentDetailsBodyInstructionsMax)
+})
+
+export const updateAdminPaymentDetailsResponseRecipientMax = 120;
+
+export const updateAdminPaymentDetailsResponseAccountMax = 40;
+
+export const updateAdminPaymentDetailsResponseBankMax = 120;
+
+export const updateAdminPaymentDetailsResponseInstructionsMax = 1000;
+
+
+
+export const UpdateAdminPaymentDetailsResponse = zod.object({
+  "enabled": zod.boolean(),
+  "recipient": zod.string().max(updateAdminPaymentDetailsResponseRecipientMax),
+  "account": zod.string().max(updateAdminPaymentDetailsResponseAccountMax),
+  "bank": zod.string().max(updateAdminPaymentDetailsResponseBankMax),
+  "instructions": zod.string().max(updateAdminPaymentDetailsResponseInstructionsMax)
+})
+
+
 export const searchDeliveryCitiesQueryQMin = 2;
 export const searchDeliveryCitiesQueryQMax = 100;
 
@@ -127,6 +205,7 @@ export const CreateOrderResponse = zod.object({
   "novaPoshtaBranch": zod.string(),
   "paymentMethod": zod.enum(['cod', 'prepay']),
   "comment": zod.string().nullish(),
+  "paidAt": zod.coerce.date().nullable().describe('Full payment manually verified by owner; not a bank confirmation'),
   "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
   "items": zod.array(zod.object({
   "sizeId": zod.number().int(),
@@ -158,6 +237,7 @@ export const GetOrderResponse = zod.object({
   "novaPoshtaBranch": zod.string(),
   "paymentMethod": zod.enum(['cod', 'prepay']),
   "comment": zod.string().nullish(),
+  "paidAt": zod.coerce.date().nullable().describe('Full payment manually verified by owner; not a bank confirmation'),
   "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
   "items": zod.array(zod.object({
   "sizeId": zod.number().int(),
@@ -298,6 +378,7 @@ export const ListAdminOrdersResponseItem = zod.object({
   "novaPoshtaBranch": zod.string(),
   "paymentMethod": zod.enum(['cod', 'prepay']),
   "comment": zod.string().nullish(),
+  "paidAt": zod.coerce.date().nullable().describe('Full payment manually verified by owner; not a bank confirmation'),
   "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
   "items": zod.array(zod.object({
   "sizeId": zod.number().int(),
@@ -332,6 +413,7 @@ export const updateAdminOrderBodyOwnerNoteMax = 2000;
 
 
 export const UpdateAdminOrderBody = zod.object({
+  "isPaid": zod.boolean().optional().describe('Owner manually verified full payment; false clears the mark'),
   "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']).optional(),
   "ownerNote": zod.string().max(updateAdminOrderBodyOwnerNoteMax).nullish()
 })
@@ -344,6 +426,7 @@ export const UpdateAdminOrderResponse = zod.object({
   "novaPoshtaBranch": zod.string(),
   "paymentMethod": zod.enum(['cod', 'prepay']),
   "comment": zod.string().nullish(),
+  "paidAt": zod.coerce.date().nullable().describe('Full payment manually verified by owner; not a bank confirmation'),
   "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
   "items": zod.array(zod.object({
   "sizeId": zod.number().int(),

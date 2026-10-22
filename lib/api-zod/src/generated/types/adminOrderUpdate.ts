@@ -8,6 +8,8 @@
 import type { AdminOrderUpdateStatus } from './adminOrderUpdateStatus';
 
 export interface AdminOrderUpdate {
+  /** Owner manually verified full payment; false clears the mark */
+  isPaid?: boolean;
   status?: AdminOrderUpdateStatus;
   /**
      * @maxLength 2000

@@ -114,7 +114,7 @@ export default function Checkout() {
           <fieldset>
             <legend className="text-sm font-bold">Спосіб оплати</legend>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
-              {([['cod', 'Накладений платіж', 'Оплата на Новій Пошті при отриманні'], ['prepay', 'Передоплата на картку', 'Реквізити надішлемо після дзвінка']] as const).map(([v, t, s]) => (
+              {([['cod', 'Накладений платіж', 'Оплата на Новій Пошті при отриманні'], ['prepay', 'Передоплата за реквізитами', 'Реквізити — на сторінці після замовлення; якщо ще не додані, надішлемо після підтвердження']] as const).map(([v, t, s]) => (
                 <button type="button" key={v} data-testid={`button-payment-${v}`} onClick={() => form.setValue('paymentMethod', v)}
                   className={`rounded-sm border-2 p-4 text-left transition ${pm === v ? 'border-secondary bg-secondary text-secondary-foreground' : 'border-input bg-card hover:border-secondary/50'}`}>
                   <p className="font-bold">{t}</p>

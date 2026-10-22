@@ -6,6 +6,7 @@ import inventoryRouter from "./inventory";
 import overviewRouter from "./overview";
 import analyticsRouter from "./analytics";
 import visitsRouter from "./visits";
+import paymentDetailsRouter from "./payment-details";
 
 const router: IRouter = Router();
 
@@ -27,5 +28,6 @@ router.use(inventoryRouter);
 router.use(overviewRouter);
 router.use(analyticsRouter);
 router.use(visitsRouter);
+router.use(paymentDetailsRouter);
 
 export default router;

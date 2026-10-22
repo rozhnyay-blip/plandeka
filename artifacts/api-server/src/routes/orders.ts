@@ -40,6 +40,7 @@ function toOrderDto(row: OrderRow) {
     city: row.city,
     novaPoshtaBranch: row.novaPoshtaBranch,
     paymentMethod: row.paymentMethod,
+    paidAt: row.paidAt?.toISOString() ?? null,
     comment: row.comment,
     status: row.status,
     items: row.items,

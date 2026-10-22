@@ -41,6 +41,7 @@ Ukrainian-language online shop for grey Polish PLANDEKA tarps with eyelets: pick
 - Catalog: 14 sizes (2×3 to 15×20 m), densities 120 г/м² (26 грн/м²) and 160 г/м² (36 грн/м²)
 - Cart, checkout (name, phone, city, Nova Poshta branch, COD or prepay), order confirmation page
 - Owner cabinet at /admin: overview KPIs, orders (status, notes), stock + prices/costs, visitor analytics (sources, funnel, sizes, hours), live visitors and per-visit timelines
+- Manual transfers: recipient details are edited in the expandable panel in admin orders. Disabled until the owner fills and enables them; buyers see details after prepay checkout. Full payment is manually confirmed via a separate paid/unpaid action, independent of fulfillment. Cancellation never initiates refunds.
 
 ## User preferences
 

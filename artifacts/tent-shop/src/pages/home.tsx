@@ -285,8 +285,13 @@ export default function Home() {
                     >
                       {!isAvail(sel.id) ? 'Немає в наявності' : flash === sel.id ? <><Check className="h-5 w-5" /> У кошику</> : 'Додати в кошик'}
                     </button>
-                    <Link href="/checkout" className="mt-2 block text-center text-sm font-semibold underline-offset-4 hover:underline" data-testid="link-to-checkout">
+                    <Link
+                      href="/checkout"
+                      className="mt-3 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-sm border-2 border-secondary bg-secondary px-3 py-4 text-center text-sm font-bold text-secondary-foreground shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.97] sm:text-base"
+                      data-testid="link-to-checkout"
+                    >
                       Перейти до оформлення
+                      <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                     </Link>
                     <button
                       type="button"

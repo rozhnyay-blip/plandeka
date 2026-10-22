@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  useUpdateAdminOrder, getListAdminOrdersQueryKey, getGetAdminOverviewQueryKey, getGetAdminInventoryQueryKey,
+  useUpdateAdminOrder, getListAdminOrdersQueryKey, getGetAdminOverviewQueryKey, getGetAdminInventoryQueryKey, getGetOrderQueryKey,
   type AdminOrder, type AdminOrderUpdateStatus,
 } from '@workspace/api-client-react';
 import { ChevronDown, Copy, Check, PhoneCall, MapPin, Repeat, Save } from 'lucide-react';
@@ -22,6 +22,7 @@ export function OrderCard({ order, open, onToggle, i }: { order: AdminOrder; ope
   const { toast } = useToast();
   const refresh = useRefreshAdmin();
   const upd = useUpdateAdminOrder();
+  const qc = useQueryClient();
   const [note, setNote] = useState(order.ownerNote ?? '');
   const [copied, setCopied] = useState(false);
   const noteDirty = note !== (order.ownerNote ?? '');
@@ -45,6 +46,21 @@ export function OrderCard({ order, open, onToggle, i }: { order: AdminOrder; ope
         onError: () => toast({ title: 'Нотатка не збереглась', variant: 'destructive' }),
       },
     );
+  const setPaid = () => {
+    const isPaid = !order.paidAt;
+    const message = isPaid
+      ? `Підтверджуєте, що перевірили у банку отримання повної суми ${uah(order.total)} за ${order.orderNumber}?`
+      : 'Зняти позначку «Оплачено»? Це лише зміна запису на сайті — кошти покупцеві не повертаються автоматично.';
+    if (!window.confirm(message)) return;
+    upd.mutate({ orderNumber: order.orderNumber, data: { isPaid } }, {
+      onSuccess: () => {
+        refresh();
+        void qc.invalidateQueries({ queryKey: getGetOrderQueryKey(order.orderNumber) });
+        toast({ title: isPaid ? 'Оплату підтверджено' : 'Позначку оплати знято' });
+      },
+      onError: () => toast({ title: 'Не вдалося змінити позначку оплати', variant: 'destructive' }),
+    });
+  };
   const copy = async () => {
     const t = `${order.customerName}\n${order.phone}\n${order.city}\n${order.novaPoshtaBranch}\n${order.paymentMethod === 'cod' ? 'Накладений платіж' : 'Передоплата'} · ${uah(order.total)}`;
     try {
@@ -71,6 +87,8 @@ export function OrderCard({ order, open, onToggle, i }: { order: AdminOrder; ope
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-num text-sm font-bold">№{order.orderNumber}</span>
             <StatusPill status={order.status} />
+            <span className={`rounded-sm px-1.5 py-0.5 text-[10.5px] font-bold ${order.paidAt ? 'bg-green-700/10 text-green-800' : 'bg-muted text-muted-foreground'}`}
+              data-testid={`badge-payment-${order.orderNumber}`}>{order.paidAt ? 'Оплачено' : 'Не оплачено'}</span>
             {order.customerOrdersCount > 1 && (
               <span className="inline-flex items-center gap-1 rounded-sm border border-secondary/30 px-1.5 py-0.5 text-[10.5px] font-bold" data-testid={`badge-repeat-${order.orderNumber}`}>
                 <Repeat className="h-3 w-3" /> {order.customerOrdersCount}-е замовлення
@@ -103,7 +121,15 @@ export function OrderCard({ order, open, onToggle, i }: { order: AdminOrder; ope
                     <PhoneCall className="h-4 w-4" /> {order.phone}
                   </a>
                   <p className="mt-2 flex items-start gap-1.5 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> {order.city}, {order.novaPoshtaBranch}</p>
-                  <p className="mt-1 text-sm">{order.paymentMethod === 'cod' ? 'Накладений платіж' : 'Передоплата на картку'}</p>
+                  <p className="mt-1 text-sm">{order.paymentMethod === 'cod' ? 'Накладений платіж' : 'Передоплата за реквізитами'}</p>
+                  <p className="mt-2 text-sm font-bold">{order.paidAt ? `Оплачено · ${fmtDateTime(order.paidAt)}` : 'Оплату не підтверджено'}</p>
+                  <button type="button" onClick={setPaid} disabled={upd.isPending || (order.status === 'cancelled' && !order.paidAt)}
+                    data-testid={`button-payment-${order.orderNumber}`}
+                    className="mt-2 rounded-sm border-2 border-input px-3 py-2 text-xs font-bold disabled:opacity-40">
+                    {order.paidAt ? 'Зняти позначку оплати' : 'Позначити «Оплачено»'}
+                  </button>
+                  <p className="mt-2 text-xs text-muted-foreground">Тільки після перевірки повної суми в банку. Статус доставки не зміниться.</p>
+                  {order.status === 'cancelled' && order.paidAt && <p className="mt-2 text-xs font-bold text-destructive">Замовлення скасоване, але оплачене. Перевірте повернення коштів — сайт його не виконує.</p>}
                   <p className="mt-1 text-xs text-muted-foreground">Джерело: {order.source ?? 'невідомо'}</p>
                 </div>
                 {order.comment && (

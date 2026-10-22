@@ -1,2 +1,3 @@
 - [Owner cabinet access](owner-access.md) — OWNER_EMAILS allowlist; how to test admin API with a temporary Clerk test user
 - [Delivery directory](delivery-directory.md) — public Nova Poshta address lookup, not shipment/account access
+- [Manual payment](manual-payment.md) — owner-verified transfers, separate from fulfillment; no automatic charging or refunds

@@ -18,6 +18,11 @@ export interface Order {
   paymentMethod: OrderPaymentMethod;
   /** @nullable */
   comment?: string | null;
+  /**
+     * Full payment manually verified by owner; not a bank confirmation
+     * @nullable
+     */
+  paidAt: Date | null;
   status: OrderStatus;
   items: OrderItem[];
   total: number;

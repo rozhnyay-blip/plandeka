@@ -44,7 +44,7 @@ router.patch("/admin/orders/:orderNumber", async (req, res): Promise<void> => {
     return;
   }
   const orderNumber = params.data.orderNumber.toUpperCase();
-  const { status, ownerNote } = body.data;
+  const { status, ownerNote, isPaid } = body.data;
 
   const updated = await db.transaction(async (tx) => {
     const [current] = await tx
@@ -66,6 +66,7 @@ router.patch("/admin/orders/:orderNumber", async (req, res): Promise<void> => {
       .update(ordersTable)
       .set({
         ...(status ? { status } : {}),
+        ...(isPaid !== undefined ? { paidAt: isPaid ? current.paidAt ?? new Date() : null } : {}),
         ...(ownerNote !== undefined
           ? { ownerNote: ownerNote?.trim() ? ownerNote.trim() : null }
           : {}),
