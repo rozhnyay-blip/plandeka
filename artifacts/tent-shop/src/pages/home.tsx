@@ -44,6 +44,16 @@ export default function Home() {
   const [density, setDensity] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
+  const orderBoxRef = useRef<HTMLElement>(null);
+
+  // On phones/tablets the order box sits below the size grid — bring it into view after a size is picked.
+  const selectSize = (sizeId: number) => {
+    setSelected(sizeId);
+    track('size_select', { sizeId, densityGrams: activeDensity });
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() => orderBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+  };
 
   const densities = catalog.data?.densities ?? [];
   const sizes = catalog.data?.sizes ?? [];
@@ -233,7 +243,7 @@ export default function Home() {
                     <button
                       key={s.id}
                       data-testid={`card-size-${s.id}`}
-                      onClick={() => { setSelected(s.id); track('size_select', { sizeId: s.id, densityGrams: activeDensity }); }}
+                      onClick={() => selectSize(s.id)}
                       style={{ animationDelay: `${i * 30}ms` }}
                       className={`rise group relative overflow-hidden rounded-sm border-2 p-3.5 text-left transition ${avail ? '' : 'opacity-55'} ${on ? 'border-primary bg-primary/[0.07]' : 'border-border bg-card hover:-translate-y-0.5 hover:border-secondary/40'}`}
                     >
@@ -255,7 +265,7 @@ export default function Home() {
               </div>
 
               {sel && (
-                <aside className="lg:sticky lg:top-24 lg:self-start">
+                <aside ref={orderBoxRef} className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">
                   <div className="weave rounded-sm border-2 border-secondary bg-card p-5">
                     <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Ваш тент</p>
                     <div className="mt-4 grid place-items-center">
@@ -278,6 +288,14 @@ export default function Home() {
                     <Link href="/checkout" className="mt-2 block text-center text-sm font-semibold underline-offset-4 hover:underline" data-testid="link-to-checkout">
                       Перейти до оформлення
                     </Link>
+                    <button
+                      type="button"
+                      data-testid="button-change-size"
+                      onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                      className="mt-3 block w-full text-center text-sm text-muted-foreground underline-offset-4 hover:underline lg:hidden"
+                    >
+                      ↑ Обрати інший розмір
+                    </button>
                   </div>
                 </aside>
               )}
