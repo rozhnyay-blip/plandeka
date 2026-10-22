@@ -6,6 +6,8 @@ import {
   densitiesTable,
   ordersTable,
   tentSizesTable,
+  visitEventsTable,
+  visitSessionsTable,
   type OrderRow,
   type StoredOrderItem,
 } from "@workspace/db";
@@ -16,6 +18,7 @@ import {
   GetOrderResponse,
 } from "@workspace/api-zod";
 import { tarpArea, tarpPrice } from "../lib/pricing";
+import { deductStock, OutOfStockError } from "../lib/stock";
 
 const router: IRouter = Router();
 
@@ -98,20 +101,65 @@ router.post("/orders", async (req, res): Promise<void> => {
   const total = items.reduce((sum, i) => sum + i.lineTotal, 0);
   const comment = input.comment?.trim() ? input.comment.trim() : null;
 
-  const [row] = await db
-    .insert(ordersTable)
-    .values({
-      orderNumber: generateOrderNumber(),
-      customerName: input.customerName.trim(),
-      phone: input.phone.trim(),
-      city: input.city.trim(),
-      novaPoshtaBranch: input.novaPoshtaBranch.trim(),
-      paymentMethod: input.paymentMethod,
-      comment,
-      items,
-      total,
-    })
-    .returning();
+  const sessionId = input.sessionId?.trim().slice(0, 64) || null;
+
+  let row: OrderRow;
+  try {
+    row = await db.transaction(async (tx) => {
+      const stockMoves = await deductStock(tx, items, true);
+      const [inserted] = await tx
+        .insert(ordersTable)
+        .values({
+          orderNumber: generateOrderNumber(),
+          customerName: input.customerName.trim(),
+          phone: input.phone.trim(),
+          city: input.city.trim(),
+          novaPoshtaBranch: input.novaPoshtaBranch.trim(),
+          paymentMethod: input.paymentMethod,
+          comment,
+          items,
+          total,
+          sessionId,
+          stockMoves,
+        })
+        .returning();
+      return inserted;
+    });
+  } catch (err) {
+    if (err instanceof OutOfStockError) {
+      const { item, left } = err;
+      const name = `${String(item.width).replace(".", ",")}×${String(item.length).replace(".", ",")} м, ${item.densityGrams} г/м²`;
+      res.status(400).json({
+        error:
+          left > 0
+            ? `Тенту ${name} залишилось лише ${left} шт. Зменште кількість у кошику.`
+            : `Тент ${name} закінчився. Приберіть його з кошика або зателефонуйте нам.`,
+      });
+      return;
+    }
+    throw err;
+  }
+
+  if (sessionId) {
+    try {
+      const linked = await db
+        .update(visitSessionsTable)
+        .set({ orderNumber: row.orderNumber, lastSeenAt: new Date() })
+        .where(eq(visitSessionsTable.id, sessionId))
+        .returning({ visitorId: visitSessionsTable.visitorId });
+      if (linked[0]) {
+        await db.insert(visitEventsTable).values({
+          sessionId,
+          visitorId: linked[0].visitorId,
+          type: "order_placed",
+          path: "/checkout",
+          label: row.orderNumber,
+        });
+      }
+    } catch (err) {
+      req.log.warn({ err }, "Could not link order to visit");
+    }
+  }
 
   req.log.info({ orderNumber: row.orderNumber, total }, "Order created");
   res.status(201).json(CreateOrderResponse.parse(toOrderDto(row)));

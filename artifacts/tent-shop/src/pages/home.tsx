@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { track } from '@/lib/analytics';
 import { Link } from 'wouter';
 import { ArrowRight, Check, Droplets, Package, Truck, Wallet, RotateCcw, Ruler, PhoneCall } from 'lucide-react';
 import {
@@ -51,12 +52,38 @@ export default function Home() {
   const sel = useMemo(() => sizes.find((s) => s.id === selected) ?? sizes.find((s) => s.popular) ?? sizes[0], [sizes, selected]);
   const priceOf = (sizeId: number) =>
     sizes.find((s) => s.id === sizeId)?.prices.find((p) => p.densityGrams === activeDensity)?.price ?? 0;
+  const priceRow = (sizeId: number) =>
+    sizes.find((s) => s.id === sizeId)?.prices.find((p) => p.densityGrams === activeDensity);
+  const isAvail = (sizeId: number) => priceRow(sizeId)?.available !== false;
   const maxArea = Math.max(1, ...sizes.map((s) => s.area));
+
+  const seen = useRef(new Set<string>());
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          const id = e.target.id;
+          if (e.isIntersecting && !seen.current.has(id)) {
+            seen.current.add(id);
+            track('section_view', { label: id });
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.25 },
+    );
+    ['catalog', 'uses', 'delivery', 'faq'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && !seen.current.has(id)) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
 
   const addToCart = (sizeId: number) => {
     const s = sizes.find((x) => x.id === sizeId);
-    if (!s) return;
+    if (!s || !isAvail(sizeId)) return;
     add(sizeId, activeDensity);
+    track('add_to_cart', { sizeId, densityGrams: activeDensity });
     setFlash(sizeId);
     setTimeout(() => setFlash(null), 900);
     toast({ title: `Тент ${fmtM(s.width)}×${fmtM(s.length)} м додано`, description: `${activeDensity} г/м² · ${uah(priceOf(sizeId))}` });
@@ -181,7 +208,7 @@ export default function Home() {
                   <button
                     key={den.grams}
                     data-testid={`button-density-${den.grams}`}
-                    onClick={() => setDensity(den.grams)}
+                    onClick={() => { setDensity(den.grams); track('density_select', { densityGrams: den.grams }); }}
                     className={`relative rounded-sm border-2 p-5 text-left transition ${on ? 'border-secondary bg-secondary text-secondary-foreground' : 'border-border bg-card hover:border-secondary/50'}`}
                   >
                     <div className="flex items-baseline justify-between gap-3">
@@ -200,19 +227,28 @@ export default function Home() {
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
                 {sizes.map((s, i) => {
                   const on = sel?.id === s.id;
+                  const pr = priceRow(s.id);
+                  const avail = pr?.available !== false;
                   return (
                     <button
                       key={s.id}
                       data-testid={`card-size-${s.id}`}
-                      onClick={() => setSelected(s.id)}
+                      onClick={() => { setSelected(s.id); track('size_select', { sizeId: s.id, densityGrams: activeDensity }); }}
                       style={{ animationDelay: `${i * 30}ms` }}
-                      className={`rise group relative overflow-hidden rounded-sm border-2 p-3.5 text-left transition ${on ? 'border-primary bg-primary/[0.07]' : 'border-border bg-card hover:-translate-y-0.5 hover:border-secondary/40'}`}
+                      className={`rise group relative overflow-hidden rounded-sm border-2 p-3.5 text-left transition ${avail ? '' : 'opacity-55'} ${on ? 'border-primary bg-primary/[0.07]' : 'border-border bg-card hover:-translate-y-0.5 hover:border-secondary/40'}`}
                     >
                       {s.popular && <span className="absolute right-0 top-0 bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase">Хіт</span>}
                       <p className="font-display text-xl font-black">{fmtM(s.width)}×{fmtM(s.length)}<span className="text-sm font-bold"> м</span></p>
                       <p className="font-num text-xs text-muted-foreground">{fmtM(s.area)} м²</p>
                       <div className="mt-2 h-1 bg-muted"><div className="h-full bg-secondary/60" style={{ width: `${(s.area / maxArea) * 100}%` }} /></div>
-                      <p className="font-num mt-2 text-lg font-bold text-primary" data-testid={`text-price-${s.id}`}>{uah(priceOf(s.id))}</p>
+                      {avail ? (
+                        <p className="font-num mt-2 text-lg font-bold text-primary" data-testid={`text-price-${s.id}`}>{uah(priceOf(s.id))}</p>
+                      ) : (
+                        <p className="mt-2 text-sm font-bold text-muted-foreground" data-testid={`text-unavailable-${s.id}`}>Немає в наявності</p>
+                      )}
+                      {avail && pr?.stockLeft != null && (
+                        <p className="font-num text-[11px] font-semibold text-destructive/80" data-testid={`text-stock-left-${s.id}`}>Залишилось {pr.stockLeft} шт</p>
+                      )}
                     </button>
                   );
                 })}
@@ -228,12 +264,16 @@ export default function Home() {
                     <p className="font-display mt-4 text-3xl font-black">{fmtM(sel.width)}×{fmtM(sel.length)} м</p>
                     <p className="text-sm text-muted-foreground">{fmtM(sel.area)} м² · {d?.title} {activeDensity} г/м² · ±5%</p>
                     <p className="font-num mt-4 text-4xl font-bold text-primary" data-testid="text-selected-price">{uah(priceOf(sel.id))}</p>
+                    {isAvail(sel.id) && priceRow(sel.id)?.stockLeft != null && (
+                      <p className="mt-1 text-sm font-semibold text-destructive/80">Залишилось {priceRow(sel.id)?.stockLeft} шт — встигніть замовити</p>
+                    )}
                     <button
                       data-testid="button-add-to-cart"
+                      disabled={!isAvail(sel.id)}
                       onClick={() => addToCart(sel.id)}
-                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-sm py-4 font-bold transition active:scale-[0.97] ${flash === sel.id ? 'bg-accent text-accent-foreground' : 'bg-primary text-primary-foreground hover:brightness-110'}`}
+                      className={`mt-4 flex w-full items-center justify-center gap-2 rounded-sm py-4 font-bold transition active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground ${flash === sel.id ? 'bg-accent text-accent-foreground' : 'bg-primary text-primary-foreground hover:brightness-110'}`}
                     >
-                      {flash === sel.id ? <><Check className="h-5 w-5" /> У кошику</> : 'Додати в кошик'}
+                      {!isAvail(sel.id) ? 'Немає в наявності' : flash === sel.id ? <><Check className="h-5 w-5" /> У кошику</> : 'Додати в кошик'}
                     </button>
                     <Link href="/checkout" className="mt-2 block text-center text-sm font-semibold underline-offset-4 hover:underline" data-testid="link-to-checkout">
                       Перейти до оформлення

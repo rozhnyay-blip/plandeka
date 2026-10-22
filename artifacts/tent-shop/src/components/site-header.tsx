@@ -1,9 +1,11 @@
 import { Link } from 'wouter';
 import { PhoneCall, ShoppingBag } from 'lucide-react';
+import { useAuth } from '@clerk/react';
 import { useCart } from '@/lib/cart';
 
 export function SiteHeader() {
   const { count, pulse } = useCart();
+  const { isLoaded, isSignedIn } = useAuth();
   return (
     <header className="sticky top-0 z-40 bg-secondary text-secondary-foreground">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -23,6 +25,23 @@ export function SiteHeader() {
           <a href="#faq" className="opacity-80 transition hover:text-accent hover:opacity-100">Питання</a>
         </nav>
         <div className="flex items-center gap-2">
+          {isLoaded && isSignedIn ? (
+            <Link
+              href="/admin"
+              data-testid="link-cabinet"
+              className="px-1.5 text-xs font-semibold text-accent transition hover:opacity-80"
+            >
+              Кабінет
+            </Link>
+          ) : (
+            <Link
+              href="/sign-in"
+              data-testid="link-sign-in"
+              className="px-1.5 text-xs font-semibold opacity-70 transition hover:text-accent hover:opacity-100"
+            >
+              Вхід
+            </Link>
+          )}
           <a
             href="tel:+380966076787"
             aria-label="Зателефонувати: 096 607 67 87"

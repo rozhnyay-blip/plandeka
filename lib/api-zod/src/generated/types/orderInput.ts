@@ -23,6 +23,8 @@ export interface OrderInput {
   /** cod = накладений платіж, prepay = передоплата на картку */
   paymentMethod: OrderInputPaymentMethod;
   comment?: string;
+  /** Anonymous analytics session id, links the visit to the order */
+  sessionId?: string;
   /** @minItems 1 */
   items: OrderItemInput[];
 }

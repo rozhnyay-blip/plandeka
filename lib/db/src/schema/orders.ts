@@ -18,6 +18,8 @@ export type StoredOrderItem = {
   lineTotal: number;
 };
 
+export type StockMove = { sizeId: number; densityGrams: number; quantity: number };
+
 export const ordersTable = pgTable("orders", {
   id: serial("id").primaryKey(),
   orderNumber: text("order_number").notNull().unique(),
@@ -34,9 +36,17 @@ export const ordersTable = pgTable("orders", {
     .default("new"),
   items: jsonb("items").$type<StoredOrderItem[]>().notNull(),
   total: doublePrecision("total").notNull(),
+  ownerNote: text("owner_note"),
+  sessionId: text("session_id"),
+  /** Exactly what this order took from tracked stock (returned on cancel). */
+  stockMoves: jsonb("stock_moves").$type<StockMove[]>().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
 });
 
 export type OrderRow = typeof ordersTable.$inferSelect;

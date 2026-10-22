@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { track, getSessionId } from '@/lib/analytics';
 import { Link, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,6 +30,12 @@ export default function Checkout() {
     defaultValues: { customerName: '', phone: '+380', city: '', novaPoshtaBranch: '', paymentMethod: 'cod', comment: '' },
   });
   const pm = form.watch('paymentMethod');
+  const started = useRef(false);
+  const startCheckout = () => {
+    if (started.current) return;
+    started.current = true;
+    track('checkout_start');
+  };
 
   const sizes = catalog.data?.sizes ?? [];
   const lines = cart.items.map((it) => {
@@ -41,7 +48,7 @@ export default function Checkout() {
   const submit = (v: F) => {
     setServerError(null);
     create.mutate(
-      { data: { ...v, comment: v.comment || undefined, items: cart.items } },
+      { data: { ...v, comment: v.comment || undefined, items: cart.items, sessionId: getSessionId() } },
       {
         onSuccess: (order) => {
           cart.clear();
@@ -79,7 +86,7 @@ export default function Checkout() {
       <h1 className="font-display mt-4 text-3xl font-black sm:text-5xl">Оформлення</h1>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_400px]">
-        <form onSubmit={form.handleSubmit(submit)} className="order-2 space-y-5 lg:order-1" noValidate>
+        <form onSubmit={form.handleSubmit(submit)} className="order-2 space-y-5 lg:order-1" noValidate onFocusCapture={startCheckout} onChangeCapture={startCheckout}>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="block text-sm font-bold">Ім'я та прізвище
               <input {...form.register('customerName')} className={field} autoComplete="name" data-testid="input-name" />
@@ -138,7 +145,7 @@ export default function Checkout() {
                   </div>
                   <div className="text-right">
                     <p className="font-num font-bold">{uah(l.total)}</p>
-                    <button type="button" aria-label="Видалити" data-testid={`button-remove-${l.sizeId}-${l.densityGrams}`} onClick={() => cart.remove(l.sizeId, l.densityGrams)} className="mt-2 p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                    <button type="button" aria-label="Видалити" data-testid={`button-remove-${l.sizeId}-${l.densityGrams}`} onClick={() => { cart.remove(l.sizeId, l.densityGrams); track('remove_from_cart', { sizeId: l.sizeId, densityGrams: l.densityGrams }); }} className="mt-2 p-1 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </li>
               ))}

@@ -27,6 +27,13 @@ export interface SizePrice {
   densityGrams: number;
   /** Total price in UAH for this size at this density */
   price: number;
+  /** False only when the owner tracks stock and it is zero */
+  available: boolean;
+  /**
+     * Units left when stock is tracked and low (5 or fewer), otherwise null
+     * @nullable
+     */
+  stockLeft?: number | null;
 }
 
 export interface TentSize {
@@ -92,6 +99,8 @@ export interface OrderInput {
   /** cod = накладений платіж, prepay = передоплата на картку */
   paymentMethod: OrderInputPaymentMethod;
   comment?: string;
+  /** Anonymous analytics session id, links the visit to the order */
+  sessionId?: string;
   /** @minItems 1 */
   items: OrderItemInput[];
 }
@@ -140,4 +149,419 @@ export interface Order {
   total: number;
   createdAt: string;
 }
+
+export type TrackEventType = typeof TrackEventType[keyof typeof TrackEventType];
+
+
+export const TrackEventType = {
+  pageview: 'pageview',
+  size_select: 'size_select',
+  density_select: 'density_select',
+  add_to_cart: 'add_to_cart',
+  remove_from_cart: 'remove_from_cart',
+  phone_click: 'phone_click',
+  checkout_start: 'checkout_start',
+  section_view: 'section_view',
+} as const;
+
+export interface TrackEvent {
+  type: TrackEventType;
+  /** @maxLength 300 */
+  path: string;
+  sizeId?: number;
+  densityGrams?: number;
+  /** @maxLength 120 */
+  label?: string;
+}
+
+export interface TrackInput {
+  /**
+     * @minLength 8
+     * @maxLength 64
+     */
+  visitorId: string;
+  /**
+     * @minLength 8
+     * @maxLength 64
+     */
+  sessionId: string;
+  /** @maxLength 500 */
+  referrer?: string;
+  /** @maxLength 100 */
+  utmSource?: string;
+  /** @maxLength 100 */
+  utmMedium?: string;
+  /** @maxLength 150 */
+  utmCampaign?: string;
+  screenWidth?: number;
+  /** @maxLength 20 */
+  language?: string;
+  /** @maxLength 60 */
+  timezone?: string;
+  /**
+     * @minItems 1
+     * @maxItems 50
+     */
+  events: TrackEvent[];
+}
+
+export interface AdminMe {
+  isOwner: boolean;
+  /** @nullable */
+  email: string | null;
+}
+
+export interface DailyPoint {
+  /** YYYY-MM-DD (Kyiv time) */
+  date: string;
+  revenue: number;
+  orders: number;
+  visitors: number;
+}
+
+export interface TopSize {
+  sizeId: number;
+  width: number;
+  length: number;
+  densityGrams: number;
+  quantity: number;
+  revenue: number;
+}
+
+export type StatusCountStatus = typeof StatusCountStatus[keyof typeof StatusCountStatus];
+
+
+export const StatusCountStatus = {
+  new: 'new',
+  confirmed: 'confirmed',
+  shipped: 'shipped',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface StatusCount {
+  status: StatusCountStatus;
+  count: number;
+}
+
+export interface AdminOverview {
+  days: number;
+  /** Sum of non-cancelled orders in the period */
+  revenue: number;
+  /** Same metric for the previous period of equal length */
+  revenuePrev: number;
+  orders: number;
+  ordersPrev: number;
+  avgOrder: number;
+  visitors: number;
+  visitorsPrev: number;
+  /** Percent of visitors who placed an order */
+  conversionRate: number;
+  /** Orders with status new (need attention), all time */
+  newOrders: number;
+  /**
+     * Revenue minus purchase cost, null when costs are not set
+     * @nullable
+     */
+  estimatedProfit: number | null;
+  /** Value of tracked stock at sale prices */
+  stockValue: number;
+  /**
+     * Value of tracked stock at purchase cost, null when costs are not set
+     * @nullable
+     */
+  stockValueCost: number | null;
+  liveNow: number;
+  phoneClicks: number;
+  daily: DailyPoint[];
+  topSizes: TopSize[];
+  statusCounts: StatusCount[];
+}
+
+export type AdminOrder = Order & ({
+  /** @nullable */
+  ownerNote: string | null;
+  updatedAt: string;
+  /**
+     * Traffic source of the visit that led to this order
+     * @nullable
+     */
+  source: string | null;
+  /** How many orders this phone number has placed in total */
+  customerOrdersCount: number;
+});
+
+export type AdminOrderUpdateStatus = typeof AdminOrderUpdateStatus[keyof typeof AdminOrderUpdateStatus];
+
+
+export const AdminOrderUpdateStatus = {
+  new: 'new',
+  confirmed: 'confirmed',
+  shipped: 'shipped',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface AdminOrderUpdate {
+  status?: AdminOrderUpdateStatus;
+  /**
+     * @maxLength 2000
+     * @nullable
+     */
+  ownerNote?: string | null;
+}
+
+export interface AdminDensity {
+  grams: number;
+  title: string;
+  pricePerM2: number;
+  /**
+     * Owner purchase cost per m2 (private)
+     * @nullable
+     */
+  costPerM2: number | null;
+}
+
+export interface DensityUpdate {
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  pricePerM2?: number;
+  /**
+     * @minimum 0
+     * @maximum 10000
+     * @nullable
+     */
+  costPerM2?: number | null;
+}
+
+export interface InventoryItem {
+  sizeId: number;
+  width: number;
+  length: number;
+  area: number;
+  densityGrams: number;
+  /**
+     * null = not tracked
+     * @nullable
+     */
+  stockQty: number | null;
+  salePrice: number;
+  /** @nullable */
+  costPrice: number | null;
+  /** Units sold in the last 30 days (non-cancelled) */
+  soldLast30: number;
+}
+
+export interface InventoryTotals {
+  units: number;
+  valueSale: number;
+  /** @nullable */
+  valueCost: number | null;
+  /** @nullable */
+  potentialProfit: number | null;
+  trackedCount: number;
+  lowStockCount: number;
+  outOfStockCount: number;
+  /** Total square meters of tarp in stock */
+  areaM2: number;
+}
+
+export interface Inventory {
+  items: InventoryItem[];
+  totals: InventoryTotals;
+  densities: AdminDensity[];
+}
+
+export interface InventoryUpdateItem {
+  sizeId: number;
+  densityGrams: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     * @nullable
+     */
+  stockQty: number | null;
+}
+
+export interface InventoryUpdate {
+  /** @minItems 1 */
+  items: InventoryUpdateItem[];
+}
+
+export interface NamedCount {
+  name: string;
+  count: number;
+}
+
+export interface SourceStat {
+  source: string;
+  visitors: number;
+  orders: number;
+  revenue: number;
+}
+
+export interface FunnelStep {
+  key: string;
+  label: string;
+  sessions: number;
+}
+
+export interface SizeInterest {
+  sizeId: number;
+  width: number;
+  length: number;
+  selects: number;
+  addsToCart: number;
+  ordered: number;
+}
+
+export interface HourPoint {
+  /** 0-23 Kyiv time */
+  hour: number;
+  visitors: number;
+}
+
+export interface WeekdayPoint {
+  /** 1 = Monday ... 7 = Sunday */
+  weekday: number;
+  visitors: number;
+}
+
+export interface Analytics {
+  days: number;
+  visitors: number;
+  newVisitors: number;
+  returningVisitors: number;
+  sessions: number;
+  pageviews: number;
+  avgSessionSeconds: number;
+  /** Percent of sessions with a single event */
+  bounceRate: number;
+  phoneClicks: number;
+  liveNow: number;
+  daily: DailyPoint[];
+  sources: SourceStat[];
+  devices: NamedCount[];
+  browsers: NamedCount[];
+  landingPages: NamedCount[];
+  funnel: FunnelStep[];
+  sizeInterest: SizeInterest[];
+  hours: HourPoint[];
+  weekdays: WeekdayPoint[];
+}
+
+export interface VisitStep {
+  type: string;
+  path: string;
+  /** Human readable Ukrainian description of the step */
+  label: string;
+  at: string;
+}
+
+export interface VisitSession {
+  sessionId: string;
+  /** Short anonymous visitor tag, e.g. "Відвідувач A3F9" */
+  visitorLabel: string;
+  startedAt: string;
+  lastSeenAt: string;
+  durationSeconds: number;
+  source: string;
+  /** @nullable */
+  referrerHost: string | null;
+  device: string;
+  browser: string;
+  os: string;
+  landingPath: string;
+  /** @nullable */
+  language: string | null;
+  /** @nullable */
+  timezone: string | null;
+  isReturning: boolean;
+  /** Which visit this is for the visitor (1 = first) */
+  visitNumber: number;
+  addedToCart: boolean;
+  /** @nullable */
+  orderNumber: string | null;
+  /** @nullable */
+  orderTotal: number | null;
+  /** @nullable */
+  customerName: string | null;
+  steps: VisitStep[];
+}
+
+export interface LiveVisitor {
+  sessionId: string;
+  visitorLabel: string;
+  currentPath: string;
+  currentLabel: string;
+  source: string;
+  device: string;
+  lastSeenAt: string;
+  startedAt: string;
+  cartAdds: number;
+  pageviews: number;
+}
+
+/**
+ * Period length in days (default 30)
+ */
+export type DaysParamParameter = number;
+
+export type GetAdminOverviewParams = {
+/**
+ * Period length in days (default 30)
+ * @minimum 1
+ * @maximum 365
+ */
+days?: DaysParamParameter;
+};
+
+export type ListAdminOrdersParams = {
+status?: ListAdminOrdersStatus;
+/**
+ * Search by order number, name, phone or city
+ */
+q?: string;
+};
+
+export type ListAdminOrdersStatus = typeof ListAdminOrdersStatus[keyof typeof ListAdminOrdersStatus];
+
+
+export const ListAdminOrdersStatus = {
+  new: 'new',
+  confirmed: 'confirmed',
+  shipped: 'shipped',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export type GetAdminAnalyticsParams = {
+/**
+ * Period length in days (default 30)
+ * @minimum 1
+ * @maximum 365
+ */
+days?: DaysParamParameter;
+};
+
+export type ListAdminSessionsParams = {
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+limit?: number;
+filter?: ListAdminSessionsFilter;
+};
+
+export type ListAdminSessionsFilter = typeof ListAdminSessionsFilter[keyof typeof ListAdminSessionsFilter];
+
+
+export const ListAdminSessionsFilter = {
+  all: 'all',
+  ordered: 'ordered',
+  cart: 'cart',
+  returning: 'returning',
+} as const;
 

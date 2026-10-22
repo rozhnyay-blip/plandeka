@@ -11,6 +11,8 @@ import {
 export const densitiesTable = pgTable("densities", {
   grams: integer("grams").primaryKey(),
   pricePerM2: doublePrecision("price_per_m2").notNull(),
+  /** Owner's private purchase cost per m², used for profit estimates. */
+  costPerM2: doublePrecision("cost_per_m2"),
   title: text("title").notNull(),
   description: text("description").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),

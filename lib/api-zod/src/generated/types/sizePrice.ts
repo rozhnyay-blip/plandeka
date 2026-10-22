@@ -10,4 +10,11 @@ export interface SizePrice {
   densityGrams: number;
   /** Total price in UAH for this size at this density */
   price: number;
+  /** False only when the owner tracks stock and it is zero */
+  available: boolean;
+  /**
+     * Units left when stock is tracked and low (5 or fewer), otherwise null
+     * @nullable
+     */
+  stockLeft?: number | null;
 }

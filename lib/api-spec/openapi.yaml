@@ -14,6 +14,10 @@ tags:
     description: Tarp catalog (sizes and densities)
   - name: orders
     description: Customer orders
+  - name: tracking
+    description: Anonymous first-party visit analytics
+  - name: admin
+    description: Owner-only dashboard (requires owner sign-in)
 paths:
   /healthz:
     get:
@@ -100,7 +104,241 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /track:
+    post:
+      operationId: trackEvents
+      tags: [tracking]
+      summary: Record anonymous visitor events (page views, size picks, cart adds)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrackInput"
+      responses:
+        "204":
+          description: Recorded
+        "400":
+          description: Invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Who is signed in and whether they are the shop owner
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMe"
+        "401":
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [admin]
+      summary: Key business numbers for a period
+      parameters:
+        - $ref: "#/components/parameters/DaysParam"
+      responses:
+        "200":
+          description: Overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+  /admin/orders:
+    get:
+      operationId: listAdminOrders
+      tags: [admin]
+      summary: All orders, newest first
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [new, confirmed, shipped, completed, cancelled]
+        - name: q
+          in: query
+          required: false
+          description: Search by order number, name, phone or city
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminOrder"
+  /admin/orders/{orderNumber}:
+    patch:
+      operationId: updateAdminOrder
+      tags: [admin]
+      summary: Change order status or owner note
+      parameters:
+        - name: orderNumber
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminOrderUpdate"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOrder"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/inventory:
+    get:
+      operationId: getAdminInventory
+      tags: [admin]
+      summary: Stock per size and density with stock value
+      responses:
+        "200":
+          description: Inventory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inventory"
+    put:
+      operationId: updateAdminInventory
+      tags: [admin]
+      summary: Set stock quantities (null = not tracked, always available)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryUpdate"
+      responses:
+        "200":
+          description: Inventory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inventory"
+  /admin/densities/{grams}:
+    patch:
+      operationId: updateAdminDensity
+      tags: [admin]
+      summary: Change sale price or purchase cost per m2 for a density
+      parameters:
+        - name: grams
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DensityUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDensity"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/analytics:
+    get:
+      operationId: getAdminAnalytics
+      tags: [admin]
+      summary: Visitor analytics for a period
+      parameters:
+        - $ref: "#/components/parameters/DaysParam"
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+  /admin/sessions:
+    get:
+      operationId: listAdminSessions
+      tags: [admin]
+      summary: Recent visits with the full path each visitor took
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [all, ordered, cart, returning]
+      responses:
+        "200":
+          description: Sessions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VisitSession"
+  /admin/live:
+    get:
+      operationId: getAdminLive
+      tags: [admin]
+      summary: Visitors active on the site in the last 5 minutes
+      responses:
+        "200":
+          description: Live visitors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveVisitor"
 components:
+  parameters:
+    DaysParam:
+      name: days
+      in: query
+      required: false
+      description: Period length in days (default 30)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 365
   schemas:
     HealthStatus:
       type: object
@@ -132,13 +370,19 @@ components:
           type: string
     SizePrice:
       type: object
-      required: [densityGrams, price]
+      required: [densityGrams, price, available]
       properties:
         densityGrams:
           type: integer
         price:
           type: number
           description: Total price in UAH for this size at this density
+        available:
+          type: boolean
+          description: False only when the owner tracks stock and it is zero
+        stockLeft:
+          type: ["integer", "null"]
+          description: Units left when stock is tracked and low (5 or fewer), otherwise null
     TentSize:
       type: object
       required: [id, width, length, area, popular, prices]
@@ -223,6 +467,9 @@ components:
           description: cod = накладений платіж, prepay = передоплата на картку
         comment:
           type: string
+        sessionId:
+          type: string
+          description: Anonymous analytics session id, links the visit to the order
         items:
           type: array
           minItems: 1
@@ -280,3 +527,506 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    TrackEvent:
+      type: object
+      required: [type, path]
+      properties:
+        type:
+          type: string
+          enum: [pageview, size_select, density_select, add_to_cart, remove_from_cart, phone_click, checkout_start, section_view]
+        path:
+          type: string
+          maxLength: 300
+        sizeId:
+          type: integer
+        densityGrams:
+          type: integer
+        label:
+          type: string
+          maxLength: 120
+    TrackInput:
+      type: object
+      required: [visitorId, sessionId, events]
+      properties:
+        visitorId:
+          type: string
+          minLength: 8
+          maxLength: 64
+        sessionId:
+          type: string
+          minLength: 8
+          maxLength: 64
+        referrer:
+          type: string
+          maxLength: 500
+        utmSource:
+          type: string
+          maxLength: 100
+        utmMedium:
+          type: string
+          maxLength: 100
+        utmCampaign:
+          type: string
+          maxLength: 150
+        screenWidth:
+          type: integer
+        language:
+          type: string
+          maxLength: 20
+        timezone:
+          type: string
+          maxLength: 60
+        events:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/TrackEvent"
+    AdminMe:
+      type: object
+      required: [isOwner, email]
+      properties:
+        isOwner:
+          type: boolean
+        email:
+          type: ["string", "null"]
+    DailyPoint:
+      type: object
+      required: [date, revenue, orders, visitors]
+      properties:
+        date:
+          type: string
+          description: YYYY-MM-DD (Kyiv time)
+        revenue:
+          type: number
+        orders:
+          type: integer
+        visitors:
+          type: integer
+    TopSize:
+      type: object
+      required: [sizeId, width, length, densityGrams, quantity, revenue]
+      properties:
+        sizeId:
+          type: integer
+        width:
+          type: number
+        length:
+          type: number
+        densityGrams:
+          type: integer
+        quantity:
+          type: integer
+        revenue:
+          type: number
+    AdminOverview:
+      type: object
+      required:
+        [days, revenue, revenuePrev, orders, ordersPrev, avgOrder, visitors, visitorsPrev, conversionRate, newOrders, estimatedProfit, stockValue, stockValueCost, liveNow, phoneClicks, daily, topSizes, statusCounts]
+      properties:
+        days:
+          type: integer
+        revenue:
+          type: number
+          description: Sum of non-cancelled orders in the period
+        revenuePrev:
+          type: number
+          description: Same metric for the previous period of equal length
+        orders:
+          type: integer
+        ordersPrev:
+          type: integer
+        avgOrder:
+          type: number
+        visitors:
+          type: integer
+        visitorsPrev:
+          type: integer
+        conversionRate:
+          type: number
+          description: Percent of visitors who placed an order
+        newOrders:
+          type: integer
+          description: Orders with status new (need attention), all time
+        estimatedProfit:
+          type: ["number", "null"]
+          description: Revenue minus purchase cost, null when costs are not set
+        stockValue:
+          type: number
+          description: Value of tracked stock at sale prices
+        stockValueCost:
+          type: ["number", "null"]
+          description: Value of tracked stock at purchase cost, null when costs are not set
+        liveNow:
+          type: integer
+        phoneClicks:
+          type: integer
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyPoint"
+        topSizes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopSize"
+        statusCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+    StatusCount:
+      type: object
+      required: [status, count]
+      properties:
+        status:
+          type: string
+          enum: [new, confirmed, shipped, completed, cancelled]
+        count:
+          type: integer
+    AdminOrder:
+      allOf:
+        - $ref: "#/components/schemas/Order"
+        - type: object
+          required: [ownerNote, updatedAt, source, customerOrdersCount]
+          properties:
+            ownerNote:
+              type: ["string", "null"]
+            updatedAt:
+              type: string
+              format: date-time
+            source:
+              type: ["string", "null"]
+              description: Traffic source of the visit that led to this order
+            customerOrdersCount:
+              type: integer
+              description: How many orders this phone number has placed in total
+    AdminOrderUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [new, confirmed, shipped, completed, cancelled]
+        ownerNote:
+          type: ["string", "null"]
+          maxLength: 2000
+    AdminDensity:
+      type: object
+      required: [grams, title, pricePerM2, costPerM2]
+      properties:
+        grams:
+          type: integer
+        title:
+          type: string
+        pricePerM2:
+          type: number
+        costPerM2:
+          type: ["number", "null"]
+          description: Owner purchase cost per m2 (private)
+    DensityUpdate:
+      type: object
+      properties:
+        pricePerM2:
+          type: number
+          minimum: 1
+          maximum: 10000
+        costPerM2:
+          type: ["number", "null"]
+          minimum: 0
+          maximum: 10000
+    InventoryItem:
+      type: object
+      required: [sizeId, width, length, area, densityGrams, stockQty, salePrice, costPrice, soldLast30]
+      properties:
+        sizeId:
+          type: integer
+        width:
+          type: number
+        length:
+          type: number
+        area:
+          type: number
+        densityGrams:
+          type: integer
+        stockQty:
+          type: ["integer", "null"]
+          description: null = not tracked
+        salePrice:
+          type: number
+        costPrice:
+          type: ["number", "null"]
+        soldLast30:
+          type: integer
+          description: Units sold in the last 30 days (non-cancelled)
+    InventoryTotals:
+      type: object
+      required: [units, valueSale, valueCost, potentialProfit, trackedCount, lowStockCount, outOfStockCount, areaM2]
+      properties:
+        units:
+          type: integer
+        valueSale:
+          type: number
+        valueCost:
+          type: ["number", "null"]
+        potentialProfit:
+          type: ["number", "null"]
+        trackedCount:
+          type: integer
+        lowStockCount:
+          type: integer
+        outOfStockCount:
+          type: integer
+        areaM2:
+          type: number
+          description: Total square meters of tarp in stock
+    Inventory:
+      type: object
+      required: [items, totals, densities]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+        totals:
+          $ref: "#/components/schemas/InventoryTotals"
+        densities:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminDensity"
+    InventoryUpdateItem:
+      type: object
+      required: [sizeId, densityGrams, stockQty]
+      properties:
+        sizeId:
+          type: integer
+        densityGrams:
+          type: integer
+        stockQty:
+          type: ["integer", "null"]
+          minimum: 0
+          maximum: 100000
+    InventoryUpdate:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: "#/components/schemas/InventoryUpdateItem"
+    NamedCount:
+      type: object
+      required: [name, count]
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+    SourceStat:
+      type: object
+      required: [source, visitors, orders, revenue]
+      properties:
+        source:
+          type: string
+        visitors:
+          type: integer
+        orders:
+          type: integer
+        revenue:
+          type: number
+    FunnelStep:
+      type: object
+      required: [key, label, sessions]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        sessions:
+          type: integer
+    SizeInterest:
+      type: object
+      required: [sizeId, width, length, selects, addsToCart, ordered]
+      properties:
+        sizeId:
+          type: integer
+        width:
+          type: number
+        length:
+          type: number
+        selects:
+          type: integer
+        addsToCart:
+          type: integer
+        ordered:
+          type: integer
+    HourPoint:
+      type: object
+      required: [hour, visitors]
+      properties:
+        hour:
+          type: integer
+          description: 0-23 Kyiv time
+        visitors:
+          type: integer
+    WeekdayPoint:
+      type: object
+      required: [weekday, visitors]
+      properties:
+        weekday:
+          type: integer
+          description: 1 = Monday ... 7 = Sunday
+        visitors:
+          type: integer
+    Analytics:
+      type: object
+      required:
+        [days, visitors, newVisitors, returningVisitors, sessions, pageviews, avgSessionSeconds, bounceRate, phoneClicks, liveNow, daily, sources, devices, browsers, landingPages, funnel, sizeInterest, hours, weekdays]
+      properties:
+        days:
+          type: integer
+        visitors:
+          type: integer
+        newVisitors:
+          type: integer
+        returningVisitors:
+          type: integer
+        sessions:
+          type: integer
+        pageviews:
+          type: integer
+        avgSessionSeconds:
+          type: number
+        bounceRate:
+          type: number
+          description: Percent of sessions with a single event
+        phoneClicks:
+          type: integer
+        liveNow:
+          type: integer
+        daily:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyPoint"
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/SourceStat"
+        devices:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedCount"
+        browsers:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedCount"
+        landingPages:
+          type: array
+          items:
+            $ref: "#/components/schemas/NamedCount"
+        funnel:
+          type: array
+          items:
+            $ref: "#/components/schemas/FunnelStep"
+        sizeInterest:
+          type: array
+          items:
+            $ref: "#/components/schemas/SizeInterest"
+        hours:
+          type: array
+          items:
+            $ref: "#/components/schemas/HourPoint"
+        weekdays:
+          type: array
+          items:
+            $ref: "#/components/schemas/WeekdayPoint"
+    VisitStep:
+      type: object
+      required: [type, path, label, at]
+      properties:
+        type:
+          type: string
+        path:
+          type: string
+        label:
+          type: string
+          description: Human readable Ukrainian description of the step
+        at:
+          type: string
+          format: date-time
+    VisitSession:
+      type: object
+      required:
+        [sessionId, visitorLabel, startedAt, lastSeenAt, durationSeconds, source, referrerHost, device, browser, os, landingPath, language, timezone, isReturning, visitNumber, addedToCart, orderNumber, orderTotal, customerName, steps]
+      properties:
+        sessionId:
+          type: string
+        visitorLabel:
+          type: string
+          description: Short anonymous visitor tag, e.g. "Відвідувач A3F9"
+        startedAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+        durationSeconds:
+          type: integer
+        source:
+          type: string
+        referrerHost:
+          type: ["string", "null"]
+        device:
+          type: string
+        browser:
+          type: string
+        os:
+          type: string
+        landingPath:
+          type: string
+        language:
+          type: ["string", "null"]
+        timezone:
+          type: ["string", "null"]
+        isReturning:
+          type: boolean
+        visitNumber:
+          type: integer
+          description: Which visit this is for the visitor (1 = first)
+        addedToCart:
+          type: boolean
+        orderNumber:
+          type: ["string", "null"]
+        orderTotal:
+          type: ["number", "null"]
+        customerName:
+          type: ["string", "null"]
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/VisitStep"
+    LiveVisitor:
+      type: object
+      required: [sessionId, visitorLabel, currentPath, currentLabel, source, device, lastSeenAt, startedAt, cartAdds, pageviews]
+      properties:
+        sessionId:
+          type: string
+        visitorLabel:
+          type: string
+        currentPath:
+          type: string
+        currentLabel:
+          type: string
+        source:
+          type: string
+        device:
+          type: string
+        lastSeenAt:
+          type: string
+          format: date-time
+        startedAt:
+          type: string
+          format: date-time
+        cartAdds:
+          type: integer
+        pageviews:
+          type: integer

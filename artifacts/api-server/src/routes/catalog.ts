@@ -6,6 +6,7 @@ import {
   GetCatalogSummaryResponse,
 } from "@workspace/api-zod";
 import { tarpArea, tarpPrice } from "../lib/pricing";
+import { LOW_STOCK_THRESHOLD, loadStockMap, stockKey } from "../lib/stock";
 
 const router: IRouter = Router();
 
@@ -20,6 +21,7 @@ async function loadCatalog() {
     .where(eq(tentSizesTable.active, true));
 
   sizes.sort((a, b) => a.width * a.length - b.width * b.length);
+  const stock = await loadStockMap();
 
   return {
     densities: densities.map((d) => ({
@@ -34,10 +36,16 @@ async function loadCatalog() {
       length: s.length,
       area: tarpArea(s.width, s.length),
       popular: s.popular,
-      prices: densities.map((d) => ({
-        densityGrams: d.grams,
-        price: tarpPrice(s.width, s.length, d.pricePerM2),
-      })),
+      prices: densities.map((d) => {
+        const qty = stock.get(stockKey(s.id, d.grams));
+        return {
+          densityGrams: d.grams,
+          price: tarpPrice(s.width, s.length, d.pricePerM2),
+          available: qty === undefined || qty > 0,
+          stockLeft:
+            qty !== undefined && qty > 0 && qty <= LOW_STOCK_THRESHOLD ? qty : null,
+        };
+      }),
     })),
   };
 }

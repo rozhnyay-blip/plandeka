@@ -35,7 +35,9 @@ export const GetCatalogResponse = zod.object({
   "popular": zod.boolean(),
   "prices": zod.array(zod.object({
   "densityGrams": zod.number().int(),
-  "price": zod.number().describe('Total price in UAH for this size at this density')
+  "price": zod.number().describe('Total price in UAH for this size at this density'),
+  "available": zod.boolean().describe('False only when the owner tracks stock and it is zero'),
+  "stockLeft": zod.number().int().nullish().describe('Units left when stock is tracked and low (5 or fewer), otherwise null')
 }))
 }))
 })
@@ -75,6 +77,7 @@ export const CreateOrderBody = zod.object({
   "novaPoshtaBranch": zod.string().min(1).describe('Nova Poshta branch or parcel locker number/address'),
   "paymentMethod": zod.enum(['cod', 'prepay']).describe('cod = накладений платіж, prepay = передоплата на картку'),
   "comment": zod.string().optional(),
+  "sessionId": zod.string().optional().describe('Anonymous analytics session id, links the visit to the order'),
   "items": zod.array(zod.object({
   "sizeId": zod.number().int(),
   "densityGrams": zod.number().int(),
@@ -135,5 +138,435 @@ export const GetOrderResponse = zod.object({
   "total": zod.number(),
   "createdAt": zod.coerce.date()
 })
+
+
+/**
+ * @summary Record anonymous visitor events (page views, size picks, cart adds)
+ */
+export const trackEventsBodyVisitorIdMin = 8;
+export const trackEventsBodyVisitorIdMax = 64;
+
+export const trackEventsBodySessionIdMin = 8;
+export const trackEventsBodySessionIdMax = 64;
+
+export const trackEventsBodyReferrerMax = 500;
+
+export const trackEventsBodyUtmSourceMax = 100;
+
+export const trackEventsBodyUtmMediumMax = 100;
+
+export const trackEventsBodyUtmCampaignMax = 150;
+
+export const trackEventsBodyLanguageMax = 20;
+
+export const trackEventsBodyTimezoneMax = 60;
+
+export const trackEventsBodyEventsItemPathMax = 300;
+
+export const trackEventsBodyEventsItemLabelMax = 120;
+
+export const trackEventsBodyEventsMax = 50;
+
+
+
+export const TrackEventsBody = zod.object({
+  "visitorId": zod.string().min(trackEventsBodyVisitorIdMin).max(trackEventsBodyVisitorIdMax),
+  "sessionId": zod.string().min(trackEventsBodySessionIdMin).max(trackEventsBodySessionIdMax),
+  "referrer": zod.string().max(trackEventsBodyReferrerMax).optional(),
+  "utmSource": zod.string().max(trackEventsBodyUtmSourceMax).optional(),
+  "utmMedium": zod.string().max(trackEventsBodyUtmMediumMax).optional(),
+  "utmCampaign": zod.string().max(trackEventsBodyUtmCampaignMax).optional(),
+  "screenWidth": zod.number().int().optional(),
+  "language": zod.string().max(trackEventsBodyLanguageMax).optional(),
+  "timezone": zod.string().max(trackEventsBodyTimezoneMax).optional(),
+  "events": zod.array(zod.object({
+  "type": zod.enum(['pageview', 'size_select', 'density_select', 'add_to_cart', 'remove_from_cart', 'phone_click', 'checkout_start', 'section_view']),
+  "path": zod.string().max(trackEventsBodyEventsItemPathMax),
+  "sizeId": zod.number().int().optional(),
+  "densityGrams": zod.number().int().optional(),
+  "label": zod.string().max(trackEventsBodyEventsItemLabelMax).optional()
+})).min(1).max(trackEventsBodyEventsMax)
+})
+
+export const TrackEventsResponse = zod.void()
+
+
+/**
+ * @summary Who is signed in and whether they are the shop owner
+ */
+export const GetAdminMeResponse = zod.object({
+  "isOwner": zod.boolean(),
+  "email": zod.string().nullable()
+})
+
+
+/**
+ * @summary Key business numbers for a period
+ */
+export const getAdminOverviewQueryDaysMax = 365;
+
+
+
+export const GetAdminOverviewQueryParams = zod.object({
+  "days": zod.coerce.number().int().min(1).max(getAdminOverviewQueryDaysMax).optional().describe('Period length in days (default 30)')
+})
+
+export const GetAdminOverviewResponse = zod.object({
+  "days": zod.number().int(),
+  "revenue": zod.number().describe('Sum of non-cancelled orders in the period'),
+  "revenuePrev": zod.number().describe('Same metric for the previous period of equal length'),
+  "orders": zod.number().int(),
+  "ordersPrev": zod.number().int(),
+  "avgOrder": zod.number(),
+  "visitors": zod.number().int(),
+  "visitorsPrev": zod.number().int(),
+  "conversionRate": zod.number().describe('Percent of visitors who placed an order'),
+  "newOrders": zod.number().int().describe('Orders with status new (need attention), all time'),
+  "estimatedProfit": zod.number().nullable().describe('Revenue minus purchase cost, null when costs are not set'),
+  "stockValue": zod.number().describe('Value of tracked stock at sale prices'),
+  "stockValueCost": zod.number().nullable().describe('Value of tracked stock at purchase cost, null when costs are not set'),
+  "liveNow": zod.number().int(),
+  "phoneClicks": zod.number().int(),
+  "daily": zod.array(zod.object({
+  "date": zod.string().describe('YYYY-MM-DD (Kyiv time)'),
+  "revenue": zod.number(),
+  "orders": zod.number().int(),
+  "visitors": zod.number().int()
+})),
+  "topSizes": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "width": zod.number(),
+  "length": zod.number(),
+  "densityGrams": zod.number().int(),
+  "quantity": zod.number().int(),
+  "revenue": zod.number()
+})),
+  "statusCounts": zod.array(zod.object({
+  "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
+  "count": zod.number().int()
+}))
+})
+
+
+/**
+ * @summary All orders, newest first
+ */
+export const ListAdminOrdersQueryParams = zod.object({
+  "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']).optional(),
+  "q": zod.coerce.string().optional().describe('Search by order number, name, phone or city')
+})
+
+export const ListAdminOrdersResponseItem = zod.object({
+  "orderNumber": zod.string(),
+  "customerName": zod.string(),
+  "phone": zod.string(),
+  "city": zod.string(),
+  "novaPoshtaBranch": zod.string(),
+  "paymentMethod": zod.enum(['cod', 'prepay']),
+  "comment": zod.string().nullish(),
+  "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
+  "items": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "width": zod.number(),
+  "length": zod.number(),
+  "area": zod.number(),
+  "densityGrams": zod.number().int(),
+  "quantity": zod.number().int(),
+  "unitPrice": zod.number(),
+  "lineTotal": zod.number()
+})),
+  "total": zod.number(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "ownerNote": zod.string().nullable(),
+  "updatedAt": zod.coerce.date(),
+  "source": zod.string().nullable().describe('Traffic source of the visit that led to this order'),
+  "customerOrdersCount": zod.number().int().describe('How many orders this phone number has placed in total')
+}))
+export const ListAdminOrdersResponse = zod.array(ListAdminOrdersResponseItem)
+
+
+/**
+ * @summary Change order status or owner note
+ */
+export const UpdateAdminOrderParams = zod.object({
+  "orderNumber": zod.coerce.string()
+})
+
+export const updateAdminOrderBodyOwnerNoteMax = 2000;
+
+
+
+export const UpdateAdminOrderBody = zod.object({
+  "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']).optional(),
+  "ownerNote": zod.string().max(updateAdminOrderBodyOwnerNoteMax).nullish()
+})
+
+export const UpdateAdminOrderResponse = zod.object({
+  "orderNumber": zod.string(),
+  "customerName": zod.string(),
+  "phone": zod.string(),
+  "city": zod.string(),
+  "novaPoshtaBranch": zod.string(),
+  "paymentMethod": zod.enum(['cod', 'prepay']),
+  "comment": zod.string().nullish(),
+  "status": zod.enum(['new', 'confirmed', 'shipped', 'completed', 'cancelled']),
+  "items": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "width": zod.number(),
+  "length": zod.number(),
+  "area": zod.number(),
+  "densityGrams": zod.number().int(),
+  "quantity": zod.number().int(),
+  "unitPrice": zod.number(),
+  "lineTotal": zod.number()
+})),
+  "total": zod.number(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "ownerNote": zod.string().nullable(),
+  "updatedAt": zod.coerce.date(),
+  "source": zod.string().nullable().describe('Traffic source of the visit that led to this order'),
+  "customerOrdersCount": zod.number().int().describe('How many orders this phone number has placed in total')
+}))
+
+
+/**
+ * @summary Stock per size and density with stock value
+ */
+export const GetAdminInventoryResponse = zod.object({
+  "items": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "width": zod.number(),
+  "length": zod.number(),
+  "area": zod.number(),
+  "densityGrams": zod.number().int(),
+  "stockQty": zod.number().int().nullable().describe('null = not tracked'),
+  "salePrice": zod.number(),
+  "costPrice": zod.number().nullable(),
+  "soldLast30": zod.number().int().describe('Units sold in the last 30 days (non-cancelled)')
+})),
+  "totals": zod.object({
+  "units": zod.number().int(),
+  "valueSale": zod.number(),
+  "valueCost": zod.number().nullable(),
+  "potentialProfit": zod.number().nullable(),
+  "trackedCount": zod.number().int(),
+  "lowStockCount": zod.number().int(),
+  "outOfStockCount": zod.number().int(),
+  "areaM2": zod.number().describe('Total square meters of tarp in stock')
+}),
+  "densities": zod.array(zod.object({
+  "grams": zod.number().int(),
+  "title": zod.string(),
+  "pricePerM2": zod.number(),
+  "costPerM2": zod.number().nullable().describe('Owner purchase cost per m2 (private)')
+}))
+})
+
+
+/**
+ * @summary Set stock quantities (null = not tracked, always available)
+ */
+export const updateAdminInventoryBodyItemsItemStockQtyMin = 0;
+export const updateAdminInventoryBodyItemsItemStockQtyMax = 100000;
+
+
+
+
+export const UpdateAdminInventoryBody = zod.object({
+  "items": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "densityGrams": zod.number().int(),
+  "stockQty": zod.number().int().min(updateAdminInventoryBodyItemsItemStockQtyMin).max(updateAdminInventoryBodyItemsItemStockQtyMax).nullable()
+})).min(1)
+})
+
+export const UpdateAdminInventoryResponse = zod.object({
+  "items": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "width": zod.number(),
+  "length": zod.number(),
+  "area": zod.number(),
+  "densityGrams": zod.number().int(),
+  "stockQty": zod.number().int().nullable().describe('null = not tracked'),
+  "salePrice": zod.number(),
+  "costPrice": zod.number().nullable(),
+  "soldLast30": zod.number().int().describe('Units sold in the last 30 days (non-cancelled)')
+})),
+  "totals": zod.object({
+  "units": zod.number().int(),
+  "valueSale": zod.number(),
+  "valueCost": zod.number().nullable(),
+  "potentialProfit": zod.number().nullable(),
+  "trackedCount": zod.number().int(),
+  "lowStockCount": zod.number().int(),
+  "outOfStockCount": zod.number().int(),
+  "areaM2": zod.number().describe('Total square meters of tarp in stock')
+}),
+  "densities": zod.array(zod.object({
+  "grams": zod.number().int(),
+  "title": zod.string(),
+  "pricePerM2": zod.number(),
+  "costPerM2": zod.number().nullable().describe('Owner purchase cost per m2 (private)')
+}))
+})
+
+
+/**
+ * @summary Change sale price or purchase cost per m2 for a density
+ */
+export const UpdateAdminDensityParams = zod.object({
+  "grams": zod.coerce.number().int()
+})
+
+export const updateAdminDensityBodyPricePerM2Max = 10000;
+
+export const updateAdminDensityBodyCostPerM2Min = 0;
+export const updateAdminDensityBodyCostPerM2Max = 10000;
+
+
+
+export const UpdateAdminDensityBody = zod.object({
+  "pricePerM2": zod.number().min(1).max(updateAdminDensityBodyPricePerM2Max).optional(),
+  "costPerM2": zod.number().min(updateAdminDensityBodyCostPerM2Min).max(updateAdminDensityBodyCostPerM2Max).nullish()
+})
+
+export const UpdateAdminDensityResponse = zod.object({
+  "grams": zod.number().int(),
+  "title": zod.string(),
+  "pricePerM2": zod.number(),
+  "costPerM2": zod.number().nullable().describe('Owner purchase cost per m2 (private)')
+})
+
+
+/**
+ * @summary Visitor analytics for a period
+ */
+export const getAdminAnalyticsQueryDaysMax = 365;
+
+
+
+export const GetAdminAnalyticsQueryParams = zod.object({
+  "days": zod.coerce.number().int().min(1).max(getAdminAnalyticsQueryDaysMax).optional().describe('Period length in days (default 30)')
+})
+
+export const GetAdminAnalyticsResponse = zod.object({
+  "days": zod.number().int(),
+  "visitors": zod.number().int(),
+  "newVisitors": zod.number().int(),
+  "returningVisitors": zod.number().int(),
+  "sessions": zod.number().int(),
+  "pageviews": zod.number().int(),
+  "avgSessionSeconds": zod.number(),
+  "bounceRate": zod.number().describe('Percent of sessions with a single event'),
+  "phoneClicks": zod.number().int(),
+  "liveNow": zod.number().int(),
+  "daily": zod.array(zod.object({
+  "date": zod.string().describe('YYYY-MM-DD (Kyiv time)'),
+  "revenue": zod.number(),
+  "orders": zod.number().int(),
+  "visitors": zod.number().int()
+})),
+  "sources": zod.array(zod.object({
+  "source": zod.string(),
+  "visitors": zod.number().int(),
+  "orders": zod.number().int(),
+  "revenue": zod.number()
+})),
+  "devices": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.number().int()
+})),
+  "browsers": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.number().int()
+})),
+  "landingPages": zod.array(zod.object({
+  "name": zod.string(),
+  "count": zod.number().int()
+})),
+  "funnel": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "sessions": zod.number().int()
+})),
+  "sizeInterest": zod.array(zod.object({
+  "sizeId": zod.number().int(),
+  "width": zod.number(),
+  "length": zod.number(),
+  "selects": zod.number().int(),
+  "addsToCart": zod.number().int(),
+  "ordered": zod.number().int()
+})),
+  "hours": zod.array(zod.object({
+  "hour": zod.number().int().describe('0-23 Kyiv time'),
+  "visitors": zod.number().int()
+})),
+  "weekdays": zod.array(zod.object({
+  "weekday": zod.number().int().describe('1 = Monday ... 7 = Sunday'),
+  "visitors": zod.number().int()
+}))
+})
+
+
+/**
+ * @summary Recent visits with the full path each visitor took
+ */
+export const listAdminSessionsQueryLimitMax = 200;
+
+
+
+export const ListAdminSessionsQueryParams = zod.object({
+  "limit": zod.coerce.number().int().min(1).max(listAdminSessionsQueryLimitMax).optional(),
+  "filter": zod.enum(['all', 'ordered', 'cart', 'returning']).optional()
+})
+
+export const ListAdminSessionsResponseItem = zod.object({
+  "sessionId": zod.string(),
+  "visitorLabel": zod.string().describe('Short anonymous visitor tag, e.g. "Відвідувач A3F9"'),
+  "startedAt": zod.coerce.date(),
+  "lastSeenAt": zod.coerce.date(),
+  "durationSeconds": zod.number().int(),
+  "source": zod.string(),
+  "referrerHost": zod.string().nullable(),
+  "device": zod.string(),
+  "browser": zod.string(),
+  "os": zod.string(),
+  "landingPath": zod.string(),
+  "language": zod.string().nullable(),
+  "timezone": zod.string().nullable(),
+  "isReturning": zod.boolean(),
+  "visitNumber": zod.number().int().describe('Which visit this is for the visitor (1 = first)'),
+  "addedToCart": zod.boolean(),
+  "orderNumber": zod.string().nullable(),
+  "orderTotal": zod.number().nullable(),
+  "customerName": zod.string().nullable(),
+  "steps": zod.array(zod.object({
+  "type": zod.string(),
+  "path": zod.string(),
+  "label": zod.string().describe('Human readable Ukrainian description of the step'),
+  "at": zod.coerce.date()
+}))
+})
+export const ListAdminSessionsResponse = zod.array(ListAdminSessionsResponseItem)
+
+
+/**
+ * @summary Visitors active on the site in the last 5 minutes
+ */
+export const GetAdminLiveResponseItem = zod.object({
+  "sessionId": zod.string(),
+  "visitorLabel": zod.string(),
+  "currentPath": zod.string(),
+  "currentLabel": zod.string(),
+  "source": zod.string(),
+  "device": zod.string(),
+  "lastSeenAt": zod.coerce.date(),
+  "startedAt": zod.coerce.date(),
+  "cartAdds": zod.number().int(),
+  "pageviews": zod.number().int()
+})
+export const GetAdminLiveResponse = zod.array(GetAdminLiveResponseItem)
 
 
