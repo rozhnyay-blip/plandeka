@@ -5,6 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface DeliveryOption {
+  ref: string;
+  label: string;
+  value: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -508,6 +514,22 @@ export interface LiveVisitor {
  * Period length in days (default 30)
  */
 export type DaysParamParameter = number;
+
+export type SearchDeliveryCitiesParams = {
+/**
+ * @minLength 2
+ * @maxLength 100
+ */
+q: string;
+};
+
+export type SearchDeliveryBranchesParams = {
+cityRef: string;
+/**
+ * @maxLength 100
+ */
+q?: string;
+};
 
 export type GetAdminOverviewParams = {
 /**

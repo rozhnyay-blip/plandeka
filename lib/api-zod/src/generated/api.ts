@@ -8,6 +8,40 @@
 import * as zod from 'zod';
 
 
+export const searchDeliveryCitiesQueryQMin = 2;
+export const searchDeliveryCitiesQueryQMax = 100;
+
+
+
+export const SearchDeliveryCitiesQueryParams = zod.object({
+  "q": zod.coerce.string().min(searchDeliveryCitiesQueryQMin).max(searchDeliveryCitiesQueryQMax)
+})
+
+export const SearchDeliveryCitiesResponseItem = zod.object({
+  "ref": zod.string(),
+  "label": zod.string(),
+  "value": zod.string()
+})
+export const SearchDeliveryCitiesResponse = zod.array(SearchDeliveryCitiesResponseItem)
+
+
+export const searchDeliveryBranchesQueryQMax = 100;
+
+
+
+export const SearchDeliveryBranchesQueryParams = zod.object({
+  "cityRef": zod.coerce.string().uuid(),
+  "q": zod.coerce.string().max(searchDeliveryBranchesQueryQMax).optional()
+})
+
+export const SearchDeliveryBranchesResponseItem = zod.object({
+  "ref": zod.string(),
+  "label": zod.string(),
+  "value": zod.string()
+})
+export const SearchDeliveryBranchesResponse = zod.array(SearchDeliveryBranchesResponseItem)
+
+
 /**
  * Returns server health status
  * @summary Health check

@@ -4,6 +4,7 @@ import catalogRouter from "./catalog";
 import ordersRouter from "./orders";
 import trackRouter from "./track";
 import adminRouter from "./admin";
+import deliveryRouter from "./delivery";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(catalogRouter);
 router.use(ordersRouter);
 router.use(trackRouter);
 router.use(adminRouter);
+router.use(deliveryRouter);
 
 export default router;

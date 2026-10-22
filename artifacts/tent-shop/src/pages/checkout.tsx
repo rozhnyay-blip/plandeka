@@ -8,6 +8,7 @@ import { Minus, Plus, Trash2, ArrowLeft } from 'lucide-react';
 import { useGetCatalog, useCreateOrder } from '@workspace/api-client-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCart, uah, fmtM } from '@/lib/cart';
+import { DeliveryFields } from '@/components/delivery-fields';
 
 const schema = z.object({
   customerName: z.string().trim().min(2, "Вкажіть ім'я"),
@@ -25,6 +26,7 @@ export default function Checkout() {
   const cart = useCart();
   const create = useCreateOrder();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [deliveryReady, setDeliveryReady] = useState(false);
   const form = useForm<F>({
     resolver: zodResolver(schema),
     defaultValues: { customerName: '', phone: '+380', city: '', novaPoshtaBranch: '', paymentMethod: 'cod', comment: '' },
@@ -46,6 +48,10 @@ export default function Checkout() {
   const total = lines.reduce((a, l) => a + l.total, 0);
 
   const submit = (v: F) => {
+    if (!deliveryReady) {
+      form.setError('novaPoshtaBranch', { message: 'Оберіть місто та відділення зі списку Нової пошти.' });
+      return;
+    }
     setServerError(null);
     create.mutate(
       { data: { ...v, comment: v.comment || undefined, items: cart.items, sessionId: getSessionId() } },
@@ -96,14 +102,14 @@ export default function Checkout() {
               <input {...form.register('phone')} className={`${field} font-num`} type="tel" inputMode="tel" autoComplete="tel" data-testid="input-phone" />
               {err('phone')}
             </label>
-            <label className="block text-sm font-bold">Місто
-              <input {...form.register('city')} className={field} autoComplete="address-level2" data-testid="input-city" />
-              {err('city')}
-            </label>
-            <label className="block text-sm font-bold">Відділення / поштомат Нової Пошти
-              <input {...form.register('novaPoshtaBranch')} className={field} placeholder="Напр. Відділення №12" data-testid="input-branch" />
-              {err('novaPoshtaBranch')}
-            </label>
+            <DeliveryFields city={form.watch('city')} branch={form.watch('novaPoshtaBranch')}
+              cityError={form.formState.errors.city?.message} branchError={form.formState.errors.novaPoshtaBranch?.message}
+              onChange={(city, branch, ready) => {
+                form.setValue('city', city, { shouldDirty: true });
+                form.setValue('novaPoshtaBranch', branch, { shouldDirty: true });
+                form.clearErrors(['city', 'novaPoshtaBranch']);
+                setDeliveryReady(ready);
+              }} />
           </div>
           <fieldset>
             <legend className="text-sm font-bold">Спосіб оплати</legend>

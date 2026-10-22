@@ -28,6 +28,7 @@ import type {
   Analytics,
   Catalog,
   CatalogSummary,
+  DeliveryOption,
   DensityUpdate,
   ErrorResponse,
   GetAdminAnalyticsParams,
@@ -40,6 +41,8 @@ import type {
   LiveVisitor,
   Order,
   OrderInput,
+  SearchDeliveryBranchesParams,
+  SearchDeliveryCitiesParams,
   TrackInput,
   VisitSession
 } from './api.schemas';
@@ -70,6 +73,162 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSearchDeliveryCitiesUrl = (params: SearchDeliveryCitiesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/delivery/cities?${stringifiedParams}` : `/api/delivery/cities`
+}
+
+export const searchDeliveryCities = async (params: SearchDeliveryCitiesParams, options?: Parameters<typeof customFetch>[1]): Promise<DeliveryOption[]> => {
+
+  return customFetch<DeliveryOption[]>(getSearchDeliveryCitiesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchDeliveryCitiesQueryKey = (params?: SearchDeliveryCitiesParams,) => {
+    return [
+    `/api/delivery/cities`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchDeliveryCitiesQueryOptions = <TData = Awaited<ReturnType<typeof searchDeliveryCities>>, TError = ErrorType<void>>(params: SearchDeliveryCitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchDeliveryCities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchDeliveryCitiesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchDeliveryCities>>> = ({ signal }) => searchDeliveryCities(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchDeliveryCities>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchDeliveryCitiesQueryResult = NonNullable<Awaited<ReturnType<typeof searchDeliveryCities>>>
+export type SearchDeliveryCitiesQueryError = ErrorType<void>
+
+
+
+export function useSearchDeliveryCities<TData = Awaited<ReturnType<typeof searchDeliveryCities>>, TError = ErrorType<void>>(
+ params: SearchDeliveryCitiesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchDeliveryCities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchDeliveryCitiesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSearchDeliveryBranchesUrl = (params: SearchDeliveryBranchesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/delivery/branches?${stringifiedParams}` : `/api/delivery/branches`
+}
+
+export const searchDeliveryBranches = async (params: SearchDeliveryBranchesParams, options?: Parameters<typeof customFetch>[1]): Promise<DeliveryOption[]> => {
+
+  return customFetch<DeliveryOption[]>(getSearchDeliveryBranchesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchDeliveryBranchesQueryKey = (params?: SearchDeliveryBranchesParams,) => {
+    return [
+    `/api/delivery/branches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchDeliveryBranchesQueryOptions = <TData = Awaited<ReturnType<typeof searchDeliveryBranches>>, TError = ErrorType<void>>(params: SearchDeliveryBranchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchDeliveryBranches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchDeliveryBranchesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchDeliveryBranches>>> = ({ signal }) => searchDeliveryBranches(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchDeliveryBranches>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchDeliveryBranchesQueryResult = NonNullable<Awaited<ReturnType<typeof searchDeliveryBranches>>>
+export type SearchDeliveryBranchesQueryError = ErrorType<void>
+
+
+
+export function useSearchDeliveryBranches<TData = Awaited<ReturnType<typeof searchDeliveryBranches>>, TError = ErrorType<void>>(
+ params: SearchDeliveryBranchesParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchDeliveryBranches>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchDeliveryBranchesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getHealthCheckUrl = () => {
 

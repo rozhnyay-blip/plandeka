@@ -19,6 +19,51 @@ tags:
   - name: admin
     description: Owner-only dashboard (requires owner sign-in)
 paths:
+  /delivery/cities:
+    get:
+      operationId: searchDeliveryCities
+      tags: [orders]
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string, minLength: 2, maxLength: 100 }
+      responses:
+        "200":
+          description: Nova Poshta cities
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DeliveryOption" }
+        "400":
+          description: Invalid search
+        "502":
+          description: Directory unavailable
+  /delivery/branches:
+    get:
+      operationId: searchDeliveryBranches
+      tags: [orders]
+      parameters:
+        - in: query
+          name: cityRef
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 100 }
+      responses:
+        "200":
+          description: Working branches and parcel lockers
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/DeliveryOption" }
+        "400":
+          description: Invalid search
+        "502":
+          description: Directory unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -340,6 +385,13 @@ components:
         minimum: 1
         maximum: 365
   schemas:
+    DeliveryOption:
+      type: object
+      required: [ref, label, value]
+      properties:
+        ref: { type: string }
+        label: { type: string }
+        value: { type: string }
     HealthStatus:
       type: object
       properties:
