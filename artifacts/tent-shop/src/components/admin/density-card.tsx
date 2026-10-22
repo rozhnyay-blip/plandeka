@@ -17,7 +17,10 @@ export function DensityCard({ d }: { d: AdminDensity }) {
   const valid = p >= 1 && p <= 10000 && (c === null || (c >= 0 && c <= 10000));
   const priceChanged = p !== d.pricePerM2;
   const dirty = priceChanged || c !== d.costPerM2;
-  const margin = c !== null && p > 0 ? ((p - c) / p) * 100 : null;
+  // Націнка рахується від собівартості: (ціна − собівартість) / собівартість.
+  const profitPerM2 = c !== null && p > 0 ? Math.round((p - c) * 100) / 100 : null;
+  const markup = profitPerM2 !== null && c !== null && c > 0 ? (profitPerM2 / c) * 100 : null;
+  const pct = (v: number) => v.toLocaleString('uk-UA', { maximumFractionDigits: 1 });
 
   const save = () =>
     upd.mutate(
@@ -47,7 +50,12 @@ export function DensityCard({ d }: { d: AdminDensity }) {
         </label>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        {margin !== null ? <>Націнка: <b className="font-num text-foreground">{margin.toLocaleString('uk-UA', { maximumFractionDigits: 1 })}%</b> · {(p - (c ?? 0)).toLocaleString('uk-UA')} грн з кожного м²</> : 'Вкажіть собівартість — і кабінет порахує прибуток.'}
+        {profitPerM2 !== null ? (
+          <>
+            {markup !== null && <>Націнка: <b className="font-num text-foreground">{pct(markup)}%</b> · </>}
+            Прибуток: <b className="font-num text-foreground">{profitPerM2.toLocaleString('uk-UA', { maximumFractionDigits: 2 })} грн</b> з кожного м²
+          </>
+        ) : 'Вкажіть собівартість — і кабінет порахує прибуток.'}
       </p>
       {priceChanged && valid && (
         <p className="mt-2 flex items-start gap-1.5 rounded-sm bg-accent/25 p-2 text-xs font-semibold">
