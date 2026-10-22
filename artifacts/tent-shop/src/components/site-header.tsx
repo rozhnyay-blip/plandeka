@@ -1,5 +1,5 @@
 import { Link } from 'wouter';
-import { ShoppingBag } from 'lucide-react';
+import { PhoneCall, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/lib/cart';
 
 export function SiteHeader() {
@@ -22,17 +22,27 @@ export function SiteHeader() {
           <a href="#delivery" className="opacity-80 transition hover:text-accent hover:opacity-100">Доставка</a>
           <a href="#faq" className="opacity-80 transition hover:text-accent hover:opacity-100">Питання</a>
         </nav>
-        <Link
-          href="/checkout"
-          data-testid="button-cart"
-          className="flex items-center gap-2 rounded-sm bg-accent px-3.5 py-2 text-sm font-bold text-accent-foreground transition hover:-translate-y-0.5"
-        >
-          <ShoppingBag className="h-4 w-4" />
-          <span className="hidden sm:inline">Кошик</span>
-          <span key={pulse} data-testid="text-cart-count" className={`font-num grid h-6 min-w-6 place-items-center rounded-full bg-secondary px-1.5 text-xs text-accent ${pulse ? 'bump' : ''}`}>
-            {count}
-          </span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <a
+            href="tel:+380966076787"
+            aria-label="Зателефонувати: 096 607 67 87"
+            className="flex h-10 items-center gap-2 rounded-sm border border-secondary-foreground/25 px-2.5 text-sm font-bold transition hover:border-accent hover:text-accent sm:px-3"
+          >
+            <PhoneCall className="h-4 w-4" />
+            <span className="hidden sm:inline">096 607 67 87</span>
+          </a>
+          <Link
+            href="/checkout"
+            data-testid="button-cart"
+            className="flex items-center gap-2 rounded-sm bg-accent px-3.5 py-2 text-sm font-bold text-accent-foreground transition hover:-translate-y-0.5"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            <span className="hidden sm:inline">Кошик</span>
+            <span key={pulse} data-testid="text-cart-count" className={`font-num grid h-6 min-w-6 place-items-center rounded-full bg-secondary px-1.5 text-xs text-accent ${pulse ? 'bump' : ''}`}>
+              {count}
+            </span>
+          </Link>
+        </div>
       </div>
       <div className="tape h-1.5" />
     </header>
@@ -55,6 +65,11 @@ export function SiteFooter() {
         <div className="text-sm opacity-80">
           <p className="font-bold text-accent">Важливо</p>
           <p className="mt-2">Допуск розміру ±5% — так заявляє виробник.</p>
+          <p className="mt-4 font-bold text-accent">Зателефонуйте для замовлення</p>
+          <a href="tel:+380966076787" className="mt-1 inline-flex items-center gap-2 text-base font-bold text-secondary-foreground transition hover:text-accent">
+            <PhoneCall className="h-4 w-4" />
+            096 607 67 87
+          </a>
         </div>
       </div>
       <p className="pb-8 text-center text-xs opacity-50">© {new Date().getFullYear()} Тенти PLANDEKA</p>

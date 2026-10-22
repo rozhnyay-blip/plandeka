@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'wouter';
-import { ArrowRight, Check, Droplets, Package, Truck, Wallet, RotateCcw, Ruler } from 'lucide-react';
+import { ArrowRight, Check, Droplets, Package, Truck, Wallet, RotateCcw, Ruler, PhoneCall } from 'lucide-react';
 import {
   useGetCatalog,
   useGetCatalogSummary,
@@ -85,6 +85,13 @@ export default function Home() {
                 Доставка й оплата
               </a>
             </div>
+            <a
+              href="tel:+380966076787"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-secondary-foreground/80 transition hover:text-accent"
+            >
+              <PhoneCall className="h-4 w-4 text-accent" />
+              Є запитання? Телефонуйте: <span className="font-num font-bold text-accent">096 607 67 87</span>
+            </a>
             <dl className="mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-sm bg-secondary-foreground/15">
               {summary.isLoading || !summary.data ? (
                 [0, 1, 2].map((i) => <div key={i} className="bg-secondary p-3"><Skeleton className="h-10 bg-secondary-foreground/10" /></div>)
