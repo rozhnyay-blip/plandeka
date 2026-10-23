@@ -119,7 +119,7 @@ export default function Home() {
               <span className="eyelet scale-75" /> Нові, з Польщі
             </p>
             <h1 className="font-display mt-5 text-[2.6rem] font-black leading-[0.95] sm:text-6xl md:text-7xl">
-              Тент, який <span className="text-primary">не підведе</span> під дощем.
+              Тент, який <span className="text-primary">не підведе</span> під час дощу.
             </h1>
             <p className="mt-6 max-w-md text-base opacity-80 sm:text-lg">
               Сірі тенти PLANDEKA з металевими люверсами кожен метр і посиленими кутами. Обираєте розмір — бачите ціну — відправляємо Новою Поштою.
