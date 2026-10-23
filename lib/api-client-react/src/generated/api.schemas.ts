@@ -530,7 +530,7 @@ export interface LiveVisitor {
 }
 
 /**
- * Period length in days (default 30)
+ * Period length in days (default 30); 0 means all time
  */
 export type DaysParamParameter = number;
 
@@ -552,8 +552,8 @@ q?: string;
 
 export type GetAdminOverviewParams = {
 /**
- * Period length in days (default 30)
- * @minimum 1
+ * Period length in days (default 30); 0 means all time
+ * @minimum 0
  * @maximum 365
  */
 days?: DaysParamParameter;
@@ -580,8 +580,8 @@ export const ListAdminOrdersStatus = {
 
 export type GetAdminAnalyticsParams = {
 /**
- * Period length in days (default 30)
- * @minimum 1
+ * Period length in days (default 30); 0 means all time
+ * @minimum 0
  * @maximum 365
  */
 days?: DaysParamParameter;

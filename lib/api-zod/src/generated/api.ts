@@ -317,12 +317,13 @@ export const GetAdminMeResponse = zod.object({
 /**
  * @summary Key business numbers for a period
  */
+export const getAdminOverviewQueryDaysMin = 0;
 export const getAdminOverviewQueryDaysMax = 365;
 
 
 
 export const GetAdminOverviewQueryParams = zod.object({
-  "days": zod.coerce.number().int().min(1).max(getAdminOverviewQueryDaysMax).optional().describe('Period length in days (default 30)')
+  "days": zod.coerce.number().int().min(getAdminOverviewQueryDaysMin).max(getAdminOverviewQueryDaysMax).optional().describe('Period length in days (default 30); 0 means all time')
 })
 
 export const GetAdminOverviewResponse = zod.object({
@@ -560,12 +561,13 @@ export const UpdateAdminDensityResponse = zod.object({
 /**
  * @summary Visitor analytics for a period
  */
+export const getAdminAnalyticsQueryDaysMin = 0;
 export const getAdminAnalyticsQueryDaysMax = 365;
 
 
 
 export const GetAdminAnalyticsQueryParams = zod.object({
-  "days": zod.coerce.number().int().min(1).max(getAdminAnalyticsQueryDaysMax).optional().describe('Period length in days (default 30)')
+  "days": zod.coerce.number().int().min(getAdminAnalyticsQueryDaysMin).max(getAdminAnalyticsQueryDaysMax).optional().describe('Period length in days (default 30); 0 means all time')
 })
 
 export const GetAdminAnalyticsResponse = zod.object({

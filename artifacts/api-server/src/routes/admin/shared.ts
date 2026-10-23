@@ -12,6 +12,7 @@ import type { SizeLookup } from "../../lib/visitors";
 export const DAY_MS = 86_400_000;
 
 export function periodStart(days: number, now = new Date()): Date {
+  if (days === 0) return new Date(0);
   return new Date(now.getTime() - days * DAY_MS);
 }
 

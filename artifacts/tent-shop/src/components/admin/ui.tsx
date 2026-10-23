@@ -70,15 +70,17 @@ export function CountUp({ value, format }: { value: number; format: (n: number) 
 export function PeriodSwitch({ value, onChange }: { value: number; onChange: (d: number) => void }) {
   return (
     <div className="inline-flex rounded-sm border-2 border-secondary bg-card p-0.5" role="tablist">
-      {[7, 30, 90].map((d) => (
+      {[7, 30, 90, 0].map((d) => (
         <button
           key={d}
           data-testid={`button-period-${d}`}
           onClick={() => onChange(d)}
+          role="tab"
+          aria-selected={value === d}
           className={`relative px-3 py-1.5 text-xs font-bold transition ${value === d ? 'text-secondary-foreground' : 'text-foreground/70 hover:text-foreground'}`}
         >
           {value === d && <motion.span layoutId="period-pill" className="absolute inset-0 rounded-[2px] bg-secondary" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-          <span className="relative">{d} днів</span>
+          <span className="relative whitespace-nowrap">{d === 0 ? 'За весь час' : `${d} днів`}</span>
         </button>
       ))}
     </div>

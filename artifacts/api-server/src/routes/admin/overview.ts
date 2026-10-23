@@ -13,7 +13,7 @@ import {
 } from "@workspace/api-zod";
 import { kyivDateRange, kyivParts } from "../../lib/visitors";
 import { buildInventory } from "./inventory";
-import { estimateProfit, isActive, loadDensities, periodStart } from "./shared";
+import { DAY_MS, estimateProfit, isActive, loadDensities, periodStart } from "./shared";
 
 const router: IRouter = Router();
 
@@ -33,7 +33,11 @@ export async function dailySeries(days: number, orders: OrderRow[], now: Date) {
     .select({ visitorId: visitSessionsTable.visitorId, startedAt: visitSessionsTable.startedAt })
     .from(visitSessionsTable)
     .where(gte(visitSessionsTable.startedAt, since));
-  const range = kyivDateRange(days, now);
+  // For all-time charts, start with the earliest recorded activity, not 1970.
+  const firstOrder = orders.reduce((first, o) => Math.min(first, o.createdAt.getTime()), now.getTime());
+  const firstActivity = sessions.reduce((first, s) => Math.min(first, s.startedAt.getTime()), firstOrder);
+  const chartDays = days === 0 ? Math.floor((now.getTime() - firstActivity) / DAY_MS) + 1 : days;
+  const range = kyivDateRange(chartDays, now);
   const byDate = new Map(
     range.map((d) => [d, { date: d, revenue: 0, orders: 0, visitors: new Set<string>() }]),
   );

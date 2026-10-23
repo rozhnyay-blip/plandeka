@@ -424,10 +424,10 @@ components:
       name: days
       in: query
       required: false
-      description: Period length in days (default 30)
+      description: Period length in days (default 30); 0 means all time
       schema:
         type: integer
-        minimum: 1
+        minimum: 0
         maximum: 365
   schemas:
     PaymentDetails:

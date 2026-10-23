@@ -7,6 +7,6 @@
  */
 
 /**
- * Period length in days (default 30)
+ * Period length in days (default 30); 0 means all time
  */
 export type DaysParamParameter = number;

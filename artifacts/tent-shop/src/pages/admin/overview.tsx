@@ -41,10 +41,10 @@ export default function AdminOverview() {
           return (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:grid-cols-5">
-                <Kpi i={0} tone="primary" testId="kpi-revenue" label="Виручка" value={o.revenue} format={uah} delta={<Delta cur={o.revenue} prev={o.revenuePrev} />} sub={`було ${uah(o.revenuePrev)}`} />
-                <Kpi i={1} testId="kpi-orders" label="Замовлення" value={o.orders} format={num} delta={<Delta cur={o.orders} prev={o.ordersPrev} />} />
+                <Kpi i={0} tone="primary" testId="kpi-revenue" label="Виручка" value={o.revenue} format={uah} delta={o.days !== 0 ? <Delta cur={o.revenue} prev={o.revenuePrev} /> : undefined} sub={o.days === 0 ? 'за весь час' : `було ${uah(o.revenuePrev)}`} />
+                <Kpi i={1} testId="kpi-orders" label="Замовлення" value={o.orders} format={num} delta={o.days !== 0 ? <Delta cur={o.orders} prev={o.ordersPrev} /> : undefined} />
                 <Kpi i={2} testId="kpi-avg" label="Середній чек" value={o.avgOrder} format={uah} />
-                <Kpi i={3} testId="kpi-visitors" label="Відвідувачі" value={o.visitors} format={num} delta={<Delta cur={o.visitors} prev={o.visitorsPrev} />} />
+                <Kpi i={3} testId="kpi-visitors" label="Відвідувачі" value={o.visitors} format={num} delta={o.days !== 0 ? <Delta cur={o.visitors} prev={o.visitorsPrev} /> : undefined} />
                 <Kpi i={4} testId="kpi-conversion" label="Конверсія" value={o.conversionRate} format={pct} sub="відвідувачів замовили" />
                 <Kpi i={5} tone="dark" testId="kpi-profit" label="Орієнт. прибуток" value={o.estimatedProfit} format={uah}
                   sub={o.estimatedProfit === null ? <Link href="/admin/inventory" className="underline">вкажіть собівартість</Link> : 'виручка мінус закупівля'} />
@@ -55,7 +55,7 @@ export default function AdminOverview() {
               </div>
 
               <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-                <Panel i={2} title="По днях" hint={`Останні ${o.days} днів, час Києва`}>
+                <Panel i={2} title="По днях" hint={o.days === 0 ? 'За весь час, час Києва' : `Останні ${o.days} днів, час Києва`}>
                   <DailyChart data={o.daily} />
                 </Panel>
                 <Panel i={3} title="Потребує уваги" hint="Нові замовлення — зателефонуйте" action={<Link href="/admin/orders" className="text-xs font-bold text-primary" data-testid="link-all-orders">Усі <ArrowRight className="inline h-3 w-3" /></Link>}>
