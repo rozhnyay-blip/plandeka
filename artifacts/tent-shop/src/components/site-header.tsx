@@ -9,7 +9,21 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 bg-secondary text-secondary-foreground">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2.5" data-testid="link-home">
+        <Link
+          href="/#catalog"
+          onClick={(event) => {
+            const catalog = document.getElementById('catalog');
+            if (!catalog) return;
+            event.preventDefault();
+            catalog.scrollIntoView({
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+              block: 'start',
+            });
+          }}
+          aria-label="Тенти PLANDEKA — обрати розмір"
+          className="flex items-center gap-2.5"
+          data-testid="link-home"
+        >
           <span className="relative grid h-9 w-9 place-items-center rounded-sm bg-primary">
             <span className="eyelet" />
           </span>

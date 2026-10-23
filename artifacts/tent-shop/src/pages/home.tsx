@@ -53,6 +53,14 @@ export default function Home() {
   const [flash, setFlash] = useState<number | null>(null);
   const orderBoxRef = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (window.location.hash !== '#catalog') return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById('catalog')?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   // On phones/tablets the order box sits below the size grid — bring it into view after a size is picked.
   const selectSize = (sizeId: number) => {
     setSelected(sizeId);
