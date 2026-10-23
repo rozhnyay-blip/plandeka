@@ -27,10 +27,14 @@ const USES = [
   ['Тимчасовий навіс', 'Над столом, дровами, машиною'],
 ];
 
+// Per-m² price applies from this area; smaller tarps cost more per m² (server pricing).
+const PER_M2_FROM = 15;
+
 const FAQ = [
   ['Це брезент?', 'У побуті такі тенти часто називають брезентом. Наші тенти PLANDEKA — це тканий армований поліетилен з покриттям: легший за класичний брезент, не гниє і не пропускає воду.'],
   ['Який розмір брати?', 'Міряйте те, що накриваєте, і додайте з кожного боку запас на звис і кріплення — зазвичай пів метра-метр. Для кузова чи поленниці краще взяти на розмір більший, ніж потім не дотягнути до гачка.'],
   ['Чим відрізняються 120 і 160 г/м²?', '120 г/м² — «Стандарт»: легший, дешевший, для сезонного накриття. 160 г/м² — «Посилений»: щільніший, для вітряних місць, кузова, тривалого використання.'],
+  ['Чому малі тенти дорожчі за метр?', `Ціна за м², вказана біля щільності, діє для тентів від ${PER_M2_FROM} м². На малих тентах (2×3, 3×4) стільки ж роботи: шви, кути, люверси, пакування й відправка — тому вони трохи дорожчі за метр. Ціна кожного розміру вказана в каталозі — за весь тент, без доплат.`],
   ['Розмір точний?', 'Виробник вказує допуск ±5%. Тобто тент 4×5 м може бути трохи меншим або більшим у цих межах. Це нормально для тканих тентів.'],
   ['Де люверси?', 'Металеві люверси по всьому периметру приблизно кожен метр. Кути посилені чорним пластиком — там найбільше навантаження.'],
   ['Пропускає воду?', 'Ні. Це тканий армований поліетилен з покриттям — вода просто скочується.'],
@@ -178,6 +182,7 @@ export default function Home() {
               <div className="absolute -bottom-6 -left-2 -rotate-3 rounded-sm bg-accent px-4 py-3 text-accent-foreground shadow-xl sm:-left-6">
                 <p className="text-[11px] font-bold uppercase tracking-wider">ціна за м²</p>
                 <p className="font-num text-2xl font-bold">від {summary.data.minPricePerM2} грн</p>
+                <p className="text-[11px] font-semibold opacity-80">для тентів від {PER_M2_FROM} м²</p>
               </div>
             )}
           </div>
@@ -210,6 +215,9 @@ export default function Home() {
             <p className="font-num text-sm font-bold text-primary">01 / ПРИЛАВОК</p>
             <h2 className="font-display mt-2 text-3xl font-black sm:text-5xl">Розміри і ціни на тенти</h2>
             <p className="mt-2 max-w-lg text-muted-foreground">Оберіть щільність, потім розмір. Ціна — за весь тент, без доплат за люверси.</p>
+            <p className="mt-3 max-w-xl rounded-sm border-l-4 border-primary bg-card px-4 py-3 text-sm" data-testid="text-price-rule">
+              <b>Ціна за м² — для тентів від {PER_M2_FROM} м².</b> Малі розміри (2×3, 3×4) трохи дорожчі за метр: шви, кути й люверси на них такі самі, як на великих.
+            </p>
           </div>
         </div>
 
@@ -240,7 +248,10 @@ export default function Home() {
                   >
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="font-display text-xl font-black">{den.title}</span>
-                      <span className={`font-num text-sm font-bold ${on ? 'text-accent' : 'text-primary'}`}>{den.pricePerM2} грн/м²</span>
+                      <span className={`text-right font-num text-sm font-bold ${on ? 'text-accent' : 'text-primary'}`}>
+                        {den.pricePerM2} грн/м²
+                        <span className={`block text-[11px] font-semibold ${on ? 'opacity-75' : 'text-muted-foreground'}`}>від {PER_M2_FROM} м²</span>
+                      </span>
                     </div>
                     <p className="font-num mt-1 text-3xl font-bold">{den.grams} <span className="text-base">г/м²</span></p>
                     <p className={`mt-2 text-sm ${on ? 'opacity-75' : 'text-muted-foreground'}`}>{den.description}</p>
@@ -291,6 +302,11 @@ export default function Home() {
                     <p className="font-display mt-4 text-3xl font-black">{fmtM(sel.width)}×{fmtM(sel.length)} м</p>
                     <p className="text-sm text-muted-foreground">{fmtM(sel.area)} м² · {d?.title} {activeDensity} г/м² · ±5%</p>
                     <p className="font-num mt-4 text-4xl font-bold text-primary" data-testid="text-selected-price">{uah(priceOf(sel.id))}</p>
+                    {sel.area < PER_M2_FROM && (
+                      <p className="mt-1 text-xs text-muted-foreground" data-testid="text-small-size-note">
+                        Ціна за весь тент. {d?.pricePerM2} грн/м² — для розмірів від {PER_M2_FROM} м².
+                      </p>
+                    )}
                     {isAvail(sel.id) && priceRow(sel.id)?.stockLeft != null && (
                       <p className="mt-1 text-sm font-semibold text-destructive/80">Залишилось {priceRow(sel.id)?.stockLeft} шт — встигніть замовити</p>
                     )}
