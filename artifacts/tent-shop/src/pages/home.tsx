@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { track } from '@/lib/analytics';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { ArrowRight, Check, Droplets, Package, Truck, Wallet, RotateCcw, Ruler, PhoneCall } from 'lucide-react';
 import {
   useGetCatalog,
@@ -39,7 +39,8 @@ export default function Home() {
   const qc = useQueryClient();
   const catalog = useGetCatalog();
   const summary = useGetCatalogSummary();
-  const { add } = useCart();
+  const { add, items } = useCart();
+  const [, navigate] = useLocation();
   const { toast } = useToast();
   const [density, setDensity] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
@@ -97,6 +98,15 @@ export default function Home() {
     setFlash(sizeId);
     setTimeout(() => setFlash(null), 900);
     toast({ title: `Тент ${fmtM(s.width)}×${fmtM(s.length)} м додано`, description: `${activeDensity} г/м² · ${uah(priceOf(sizeId))}` });
+  };
+
+  const goToCheckout = () => {
+    if (!sel || !isAvail(sel.id)) return;
+    if (!items.some((item) => item.sizeId === sel.id && item.densityGrams === activeDensity)) {
+      add(sel.id, activeDensity);
+      track('add_to_cart', { sizeId: sel.id, densityGrams: activeDensity });
+    }
+    navigate('/checkout');
   };
 
   return (
@@ -285,14 +295,16 @@ export default function Home() {
                     >
                       {!isAvail(sel.id) ? 'Немає в наявності' : flash === sel.id ? <><Check className="h-5 w-5" /> У кошику</> : 'Додати в кошик'}
                     </button>
-                    <Link
-                      href="/checkout"
-                      className="mt-3 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-sm border-2 border-secondary bg-secondary px-3 py-4 text-center text-sm font-bold text-secondary-foreground shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.97] sm:text-base"
+                    <button
+                      type="button"
+                      onClick={goToCheckout}
+                      disabled={!isAvail(sel.id)}
+                      className="mt-3 flex min-h-14 w-full touch-manipulation items-center justify-center gap-2 rounded-sm border-2 border-secondary bg-secondary px-3 py-4 text-center text-sm font-bold text-secondary-foreground shadow-sm transition hover:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
                       data-testid="link-to-checkout"
                     >
                       Перейти до оформлення
                       <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    </Link>
+                    </button>
                     <button
                       type="button"
                       data-testid="button-change-size"

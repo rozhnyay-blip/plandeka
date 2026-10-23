@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { track, getSessionId } from '@/lib/analytics';
 import { Link, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
@@ -21,6 +21,9 @@ const schema = z.object({
 type F = z.infer<typeof schema>;
 
 export default function Checkout() {
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   const [, navigate] = useLocation();
   const catalog = useGetCatalog();
   const cart = useCart();
@@ -92,7 +95,7 @@ export default function Checkout() {
       <h1 className="font-display mt-4 text-3xl font-black sm:text-5xl">Оформлення</h1>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_400px]">
-        <form onSubmit={form.handleSubmit(submit)} className="order-2 space-y-5 lg:order-1" noValidate onFocusCapture={startCheckout} onChangeCapture={startCheckout}>
+        <form onSubmit={form.handleSubmit(submit)} className="order-1 space-y-5" noValidate onFocusCapture={startCheckout} onChangeCapture={startCheckout}>
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="block text-sm font-bold">Ім'я та прізвище
               <input {...form.register('customerName')} className={field} autoComplete="name" data-testid="input-name" />
@@ -134,7 +137,7 @@ export default function Checkout() {
           <p className="text-center text-sm text-muted-foreground">Після замовлення ми зателефонуємо для підтвердження.</p>
         </form>
 
-        <aside className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">
+        <aside className="order-2 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-sm border-2 border-secondary bg-card">
             <p className="bg-secondary px-5 py-3 text-xs font-bold uppercase tracking-widest text-secondary-foreground">Кошик · {cart.count} шт</p>
             <ul className="divide-y divide-border">
