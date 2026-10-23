@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { Link, useParams } from 'wouter';
 import { PhoneCall } from 'lucide-react';
 import { useGetOrder, getGetOrderQueryKey } from '@workspace/api-client-react';
@@ -7,6 +8,9 @@ import { ManualPayment } from '@/components/manual-payment';
 
 export default function OrderPage() {
   const { orderNumber = '' } = useParams<{ orderNumber: string }>();
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [orderNumber]);
   const q = useGetOrder(orderNumber, { query: { enabled: !!orderNumber, queryKey: getGetOrderQueryKey(orderNumber), refetchInterval: 15000 } });
   const o = q.data;
 
