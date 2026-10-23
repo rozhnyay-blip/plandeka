@@ -3,3 +3,4 @@
 - [Manual payment](manual-payment.md) — owner-verified transfers, separate from fulfillment; no automatic charging or refunds
 - [SEO setup](seo.md) — published URL is hardcoded in search tags; live prices come from catalog; FAQ markup must match page
 - [Direct checkout](direct-checkout.md) — selected tarp goes straight to the customer form, without a separate cart step
+- [Advertising economics](advertising-economics.md) — owner reports 5 UAH profit per m²; use area-based margins when discussing advertising
