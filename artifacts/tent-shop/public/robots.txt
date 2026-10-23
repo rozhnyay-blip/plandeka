@@ -1,2 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /order/
+Disallow: /sign-in
+Disallow: /sign-up
+
+Sitemap: https://maghazin-tientiv-plandeka.replit.app/sitemap.xml

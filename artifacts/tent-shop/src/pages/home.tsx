@@ -13,6 +13,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useCart, uah, photo, fmtM } from '@/lib/cart';
+import { setProductJsonLd } from '@/lib/seo';
 
 const USES = [
   ['Дрова', 'Поленниця суха до весни'],
@@ -27,6 +28,7 @@ const USES = [
 ];
 
 const FAQ = [
+  ['Це брезент?', 'У побуті такі тенти часто називають брезентом. Наші тенти PLANDEKA — це тканий армований поліетилен з покриттям: легший за класичний брезент, не гниє і не пропускає воду.'],
   ['Який розмір брати?', 'Міряйте те, що накриваєте, і додайте з кожного боку запас на звис і кріплення — зазвичай пів метра-метр. Для кузова чи поленниці краще взяти на розмір більший, ніж потім не дотягнути до гачка.'],
   ['Чим відрізняються 120 і 160 г/м²?', '120 г/м² — «Стандарт»: легший, дешевший, для сезонного накриття. 160 г/м² — «Посилений»: щільніший, для вітряних місць, кузова, тривалого використання.'],
   ['Розмір точний?', 'Виробник вказує допуск ±5%. Тобто тент 4×5 м може бути трохи меншим або більшим у цих межах. Це нормально для тканих тентів.'],
@@ -67,6 +69,11 @@ export default function Home() {
     sizes.find((s) => s.id === sizeId)?.prices.find((p) => p.densityGrams === activeDensity);
   const isAvail = (sizeId: number) => priceRow(sizeId)?.available !== false;
   const maxArea = Math.max(1, ...sizes.map((s) => s.area));
+
+  useEffect(() => {
+    if (!sizes.length) return;
+    return setProductJsonLd(sizes.length, sizes.flatMap((s) => s.prices), window.location.origin);
+  }, [sizes]);
 
   const seen = useRef(new Set<string>());
   useEffect(() => {
@@ -116,13 +123,13 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-16">
           <div className="rise">
             <p className="inline-flex items-center gap-2 rounded-sm border border-accent/40 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              <span className="eyelet scale-75" /> Нові, з Польщі
+              <span className="eyelet scale-75" /> Тенти й брезенти з Польщі
             </p>
             <h1 className="font-display mt-5 text-[2.6rem] font-black leading-[0.95] sm:text-6xl md:text-7xl">
               Тент, який <span className="text-primary">не підведе</span> під час дощу.
             </h1>
             <p className="mt-6 max-w-md text-base opacity-80 sm:text-lg">
-              Сірі тенти PLANDEKA з металевими люверсами кожен метр і посиленими кутами. Обираєте розмір — бачите ціну — відправляємо Новою Поштою.
+              Сірі тенти (брезенти) PLANDEKA з металевими люверсами кожен метр і посиленими кутами. Обираєте розмір — бачите ціну — відправляємо Новою Поштою.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#catalog" data-testid="button-hero-catalog" className="group inline-flex items-center gap-2 rounded-sm bg-primary px-6 py-4 font-bold text-primary-foreground transition hover:-translate-y-0.5">
@@ -163,7 +170,7 @@ export default function Home() {
           </div>
           <div className="relative rise" style={{ animationDelay: '.15s' }}>
             <div className="relative rotate-[1.5deg] rounded-sm bg-card p-2 shadow-2xl">
-              <img src={photo('IMG_9193.jpeg')} alt="Сірий тент PLANDEKA з люверсом і краплями води" className="aspect-square w-full rounded-sm object-cover" />
+              <img src={photo('IMG_9193.jpeg')} alt="Сірий тент-брезент PLANDEKA з люверсом і краплями води" width={1242} height={1218} fetchPriority="high" className="aspect-square w-full rounded-sm object-cover" />
               <span className="absolute -left-3 -top-3 eyelet scale-150" />
               <span className="absolute -right-3 -top-3 eyelet scale-150" />
             </div>
@@ -201,7 +208,7 @@ export default function Home() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-num text-sm font-bold text-primary">01 / ПРИЛАВОК</p>
-            <h2 className="font-display mt-2 text-3xl font-black sm:text-5xl">Розміри і ціни</h2>
+            <h2 className="font-display mt-2 text-3xl font-black sm:text-5xl">Розміри і ціни на тенти</h2>
             <p className="mt-2 max-w-lg text-muted-foreground">Оберіть щільність, потім розмір. Ціна — за весь тент, без доплат за люверси.</p>
           </div>
         </div>
@@ -335,14 +342,14 @@ export default function Home() {
       {/* STOCK */}
       <section className="mt-24 bg-secondary text-secondary-foreground">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2">
-          <img src={photo('IMG_9191.jpeg')} alt="Упаковані тенти PLANDEKA на складі" className="aspect-[4/5] w-full rounded-sm object-cover md:aspect-square" />
+          <img src={photo('IMG_9191.jpeg')} alt="Упаковані тенти PLANDEKA на складі" width={1242} height={1411} loading="lazy" decoding="async" className="aspect-[4/5] w-full rounded-sm object-cover md:aspect-square" />
           <div>
             <p className="font-num text-sm font-bold text-accent">03 / СКЛАД</p>
             <h2 className="font-display mt-2 text-3xl font-black sm:text-5xl">Це не картинка з інтернету.</h2>
             <p className="mt-4 text-lg opacity-80">Тенти лежать у нас, запаковані й підписані розміром. Ви замовляєте — ми беремо з полиці потрібний тюк і відправляємо.</p>
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <img src={photo('IMG_9202.jpeg')} alt="Тент 10×12 м в упаковці" className="aspect-square w-full rounded-sm object-cover" />
-              <img src={photo('IMG_9199.webp')} alt="Тент PLANDEKA SUPER MOCNA" className="aspect-square w-full rounded-sm bg-card object-contain" />
+              <img src={photo('IMG_9202.jpeg')} alt="Тент 10×12 м в упаковці" width={1080} height={897} loading="lazy" decoding="async" className="aspect-square w-full rounded-sm object-cover" />
+              <img src={photo('IMG_9199.webp')} alt="Тент PLANDEKA SUPER MOCNA" width={1280} height={1280} loading="lazy" decoding="async" className="aspect-square w-full rounded-sm bg-card object-contain" />
             </div>
           </div>
         </div>
@@ -354,7 +361,7 @@ export default function Home() {
           <div>
             <p className="font-num text-sm font-bold text-primary">04 / ДЛЯ ЧОГО</p>
             <h2 className="font-display mt-2 text-3xl font-black sm:text-5xl">Накрити можна майже все</h2>
-            <img src={photo('IMG_9189.jpeg')} alt="Тент на дровах, кузові, садових меблях" className="mt-6 w-full rounded-sm border border-border" />
+            <img src={photo('IMG_9189.jpeg')} alt="Тент-брезент на дровах, кузові, садових меблях" width={1242} height={1216} loading="lazy" decoding="async" className="mt-6 w-full rounded-sm border border-border" />
           </div>
           <ol className="divide-y divide-border border-y border-border">
             {USES.map(([t, s], i) => (
@@ -420,7 +427,7 @@ function Figure({ src, title, text, className = '', tall }: { src: string; title
   return (
     <figure className={`group overflow-hidden rounded-sm border border-border bg-card ${className}`}>
       <div className="overflow-hidden">
-        <img src={photo(src)} alt={title} className={`w-full object-cover transition duration-700 group-hover:scale-105 ${tall ? 'aspect-square md:aspect-[4/4.6]' : 'aspect-[16/9]'}`} />
+        <img src={photo(src)} alt={`Тент PLANDEKA — ${title.toLowerCase()}`} loading="lazy" decoding="async" className={`w-full object-cover transition duration-700 group-hover:scale-105 ${tall ? 'aspect-square md:aspect-[4/4.6]' : 'aspect-[16/9]'}`} />
       </div>
       <figcaption className="p-4">
         <p className="font-display font-bold">{title}</p>

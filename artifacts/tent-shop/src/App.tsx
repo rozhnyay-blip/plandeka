@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useRef, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
@@ -15,13 +15,10 @@ import OrderPage from '@/pages/order';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { CartProvider } from '@/lib/cart';
 import { setTrackingEnabled, track } from '@/lib/analytics';
+import { applyRouteSeo } from '@/lib/seo';
 import { ukUA } from '@clerk/localizations';
-import { AdminShell } from '@/components/admin/shell';
-import AdminOverview from '@/pages/admin/overview';
-import AdminOrders from '@/pages/admin/orders';
-import AdminInventory from '@/pages/admin/inventory';
-import AdminAnalytics from '@/pages/admin/analytics';
-import AdminVisitors from '@/pages/admin/visitors';
+// The owner cabinet loads separately so shoppers don't download its code.
+const AdminArea = lazy(() => import('@/pages/admin/area'));
 
 const queryClient = new QueryClient();
 
@@ -151,6 +148,7 @@ const PRIVATE_ROUTE = /^\/(admin|sign-in|sign-up)(\/|$)/;
 function AnalyticsBridge() {
   const { isLoaded, isSignedIn } = useAuth();
   const [location] = useLocation();
+  useEffect(() => applyRouteSeo(location), [location]);
   useEffect(() => {
     if (!isLoaded) return;
     const on = !isSignedIn && !PRIVATE_ROUTE.test(location);
@@ -181,23 +179,6 @@ function Storefront() {
       </main>
       <SiteFooter />
     </div>
-  );
-}
-
-function AdminArea() {
-  return (
-    <AdminShell>
-      <RoutedErrorBoundary>
-        <Switch>
-          <Route path="/admin" component={AdminOverview} />
-          <Route path="/admin/orders" component={AdminOrders} />
-          <Route path="/admin/inventory" component={AdminInventory} />
-          <Route path="/admin/analytics" component={AdminAnalytics} />
-          <Route path="/admin/visitors" component={AdminVisitors} />
-          <Route component={NotFound} />
-        </Switch>
-      </RoutedErrorBoundary>
-    </AdminShell>
   );
 }
 
@@ -246,7 +227,11 @@ function ClerkProviderWithRoutes() {
             <Switch>
               <Route path="/sign-in/*?" component={SignInPage} />
               <Route path="/sign-up/*?" component={SignUpPage} />
-              <Route path="/admin/*?" component={AdminArea} />
+              <Route path="/admin/*?">
+                <Suspense fallback={<div className="min-h-[100dvh] bg-background" />}>
+                  <AdminArea />
+                </Suspense>
+              </Route>
               <Route component={Storefront} />
             </Switch>
             <Toaster />

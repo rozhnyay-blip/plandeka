@@ -75,7 +75,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-3">
         <div>
           <p className="font-display text-2xl font-black">PLANDEKA</p>
-          <p className="mt-2 text-sm opacity-70">Нові польські тенти з люверсами. Відправляємо Новою Поштою по всій Україні.</p>
+          <p className="mt-2 text-sm opacity-70">Нові польські тенти (брезенти) з люверсами — для дров, сіна, причепа, будматеріалів і даху. Відправляємо Новою Поштою по всій Україні.</p>
         </div>
         <div className="text-sm opacity-80">
           <p className="font-bold text-accent">Оплата</p>
