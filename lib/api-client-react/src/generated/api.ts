@@ -44,6 +44,8 @@ import type {
   PaymentDetails,
   SearchDeliveryBranchesParams,
   SearchDeliveryCitiesParams,
+  SeoPage,
+  SeoPageInput,
   TrackInput,
   VisitSession
 } from './api.schemas';
@@ -1778,4 +1780,385 @@ export function useGetAdminLive<TData = Awaited<ReturnType<typeof getAdminLive>>
 
 
 
+
+export const getGetSeoPageUrl = (slug: string,) => {
+
+
+
+
+  return `/api/pages/${slug}`
+}
+
+/**
+ * @summary Public landing page for a search query
+ */
+export const getSeoPage = async (slug: string, options?: Parameters<typeof customFetch>[1]): Promise<SeoPage> => {
+
+  return customFetch<SeoPage>(getGetSeoPageUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSeoPageQueryKey = (slug: string,) => {
+    return [
+    `/api/pages/${slug}`
+    ] as const;
+    }
+
+
+export const getGetSeoPageQueryOptions = <TData = Awaited<ReturnType<typeof getSeoPage>>, TError = ErrorType<ErrorResponse>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSeoPage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSeoPageQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSeoPage>>> = ({ signal }) => getSeoPage(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSeoPage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSeoPageQueryResult = NonNullable<Awaited<ReturnType<typeof getSeoPage>>>
+export type GetSeoPageQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Public landing page for a search query
+ */
+
+export function useGetSeoPage<TData = Awaited<ReturnType<typeof getSeoPage>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSeoPage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSeoPageQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListAdminSeoPagesUrl = () => {
+
+
+
+
+  return `/api/admin/seo-pages`
+}
+
+export const listAdminSeoPages = async ( options?: Parameters<typeof customFetch>[1]): Promise<SeoPage[]> => {
+
+  return customFetch<SeoPage[]>(getListAdminSeoPagesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAdminSeoPagesQueryKey = () => {
+    return [
+    `/api/admin/seo-pages`
+    ] as const;
+    }
+
+
+export const getListAdminSeoPagesQueryOptions = <TData = Awaited<ReturnType<typeof listAdminSeoPages>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoPages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAdminSeoPagesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminSeoPages>>> = ({ signal }) => listAdminSeoPages({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoPages>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAdminSeoPagesQueryResult = NonNullable<Awaited<ReturnType<typeof listAdminSeoPages>>>
+export type ListAdminSeoPagesQueryError = ErrorType<unknown>
+
+
+
+export function useListAdminSeoPages<TData = Awaited<ReturnType<typeof listAdminSeoPages>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminSeoPages>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAdminSeoPagesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAdminSeoPageUrl = () => {
+
+
+
+
+  return `/api/admin/seo-pages`
+}
+
+export const createAdminSeoPage = async (seoPageInput: SeoPageInput, options?: Parameters<typeof customFetch>[1]): Promise<SeoPage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SeoPage>(getCreateAdminSeoPageUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(seoPageInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAdminSeoPageMutationKey = () => ['createAdminSeoPage'] as const;
+
+export const getCreateAdminSeoPageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminSeoPage>>, TError,CreateAdminSeoPageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAdminSeoPage>>, TError,CreateAdminSeoPageMutationVariables, TContext> => {
+
+const mutationKey = getCreateAdminSeoPageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAdminSeoPage>>, CreateAdminSeoPageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAdminSeoPage(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAdminSeoPageMutationResult = NonNullable<Awaited<ReturnType<typeof createAdminSeoPage>>>
+    export type CreateAdminSeoPageMutationBody = BodyType<SeoPageInput>
+    export type CreateAdminSeoPageMutationError = ErrorType<ErrorResponse>
+    export type CreateAdminSeoPageMutationVariables = {data: BodyType<SeoPageInput>}
+
+    export const useCreateAdminSeoPage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAdminSeoPage>>, TError,CreateAdminSeoPageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAdminSeoPage>>,
+        TError,
+        CreateAdminSeoPageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateAdminSeoPageMutationOptions(options));
+    }
+
+export const getUpdateAdminSeoPageUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/seo-pages/${id}`
+}
+
+export const updateAdminSeoPage = async (id: number,
+    seoPageInput: SeoPageInput, options?: Parameters<typeof customFetch>[1]): Promise<SeoPage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<SeoPage>(getUpdateAdminSeoPageUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(seoPageInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateAdminSeoPageMutationKey = () => ['updateAdminSeoPage'] as const;
+
+export const getUpdateAdminSeoPageMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSeoPage>>, TError,UpdateAdminSeoPageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateAdminSeoPage>>, TError,UpdateAdminSeoPageMutationVariables, TContext> => {
+
+const mutationKey = getUpdateAdminSeoPageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateAdminSeoPage>>, UpdateAdminSeoPageMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateAdminSeoPage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateAdminSeoPageMutationResult = NonNullable<Awaited<ReturnType<typeof updateAdminSeoPage>>>
+    export type UpdateAdminSeoPageMutationBody = BodyType<SeoPageInput>
+    export type UpdateAdminSeoPageMutationError = ErrorType<ErrorResponse>
+    export type UpdateAdminSeoPageMutationVariables = {id: number;data: BodyType<SeoPageInput>}
+
+    export const useUpdateAdminSeoPage = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateAdminSeoPage>>, TError,UpdateAdminSeoPageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateAdminSeoPage>>,
+        TError,
+        UpdateAdminSeoPageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateAdminSeoPageMutationOptions(options));
+    }
+
+export const getDeleteAdminSeoPageUrl = (id: number,) => {
+
+
+
+
+  return `/api/admin/seo-pages/${id}`
+}
+
+export const deleteAdminSeoPage = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteAdminSeoPageUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAdminSeoPageMutationKey = () => ['deleteAdminSeoPage'] as const;
+
+export const getDeleteAdminSeoPageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminSeoPage>>, TError,DeleteAdminSeoPageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAdminSeoPage>>, TError,DeleteAdminSeoPageMutationVariables, TContext> => {
+
+const mutationKey = getDeleteAdminSeoPageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAdminSeoPage>>, DeleteAdminSeoPageMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteAdminSeoPage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAdminSeoPageMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAdminSeoPage>>>
+
+    export type DeleteAdminSeoPageMutationError = ErrorType<unknown>
+    export type DeleteAdminSeoPageMutationVariables = {id: number}
+
+    export const useDeleteAdminSeoPage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAdminSeoPage>>, TError,DeleteAdminSeoPageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAdminSeoPage>>,
+        TError,
+        DeleteAdminSeoPageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteAdminSeoPageMutationOptions(options));
+    }
 

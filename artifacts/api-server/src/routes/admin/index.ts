@@ -7,6 +7,7 @@ import overviewRouter from "./overview";
 import analyticsRouter from "./analytics";
 import visitsRouter from "./visits";
 import paymentDetailsRouter from "./payment-details";
+import seoPagesRouter from "./seo-pages";
 
 const router: IRouter = Router();
 
@@ -29,5 +30,6 @@ router.use(overviewRouter);
 router.use(analyticsRouter);
 router.use(visitsRouter);
 router.use(paymentDetailsRouter);
+router.use(seoPagesRouter);
 
 export default router;

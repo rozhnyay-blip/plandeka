@@ -689,3 +689,92 @@ export const GetAdminLiveResponseItem = zod.object({
 export const GetAdminLiveResponse = zod.array(GetAdminLiveResponseItem)
 
 
+/**
+ * @summary Public landing page for a search query
+ */
+export const GetSeoPageParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetSeoPageResponse = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "intro": zod.string(),
+  "sizeIds": zod.array(zod.number().int()),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const ListAdminSeoPagesResponseItem = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "intro": zod.string(),
+  "sizeIds": zod.array(zod.number().int()),
+  "createdAt": zod.coerce.date()
+})
+export const ListAdminSeoPagesResponse = zod.array(ListAdminSeoPagesResponseItem)
+
+
+export const createAdminSeoPageBodyTitleMin = 3;
+export const createAdminSeoPageBodyTitleMax = 80;
+
+export const createAdminSeoPageBodyIntroMax = 1500;
+
+export const createAdminSeoPageBodySizeIdsMax = 30;
+
+
+
+export const CreateAdminSeoPageBody = zod.object({
+  "title": zod.string().min(createAdminSeoPageBodyTitleMin).max(createAdminSeoPageBodyTitleMax),
+  "intro": zod.string().max(createAdminSeoPageBodyIntroMax),
+  "sizeIds": zod.array(zod.number().int()).min(1).max(createAdminSeoPageBodySizeIdsMax)
+})
+
+export const CreateAdminSeoPageResponse = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "intro": zod.string(),
+  "sizeIds": zod.array(zod.number().int()),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const UpdateAdminSeoPageParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const updateAdminSeoPageBodyTitleMin = 3;
+export const updateAdminSeoPageBodyTitleMax = 80;
+
+export const updateAdminSeoPageBodyIntroMax = 1500;
+
+export const updateAdminSeoPageBodySizeIdsMax = 30;
+
+
+
+export const UpdateAdminSeoPageBody = zod.object({
+  "title": zod.string().min(updateAdminSeoPageBodyTitleMin).max(updateAdminSeoPageBodyTitleMax),
+  "intro": zod.string().max(updateAdminSeoPageBodyIntroMax),
+  "sizeIds": zod.array(zod.number().int()).min(1).max(updateAdminSeoPageBodySizeIdsMax)
+})
+
+export const UpdateAdminSeoPageResponse = zod.object({
+  "id": zod.number().int(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "intro": zod.string(),
+  "sizeIds": zod.array(zod.number().int()),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const DeleteAdminSeoPageParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteAdminSeoPageResponse = zod.void()
+
+

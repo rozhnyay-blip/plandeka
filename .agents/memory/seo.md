@@ -13,3 +13,5 @@ Canonical, Open Graph, structured data, robots.txt and sitemap.xml use the absol
 - public/sitemap.xml is only a sitemap index pointing at the live API sitemap — do not turn it back into a static list (new sizes would be missed).
 - The Merchant feed is built from the live catalog (one item per size × density); prices/stock edited in the cabinet flow to Google automatically.
 **Why:** owner wanted search coverage for queries like «тент 6х10» without maintaining files by hand.
+- Owner can create query landing pages ("Створити посилання" in SEO+) at /tenty/<slug>; slug is Latin transliteration and stays fixed while the title is unchanged, so Google-known URLs don't break.
+- "Посилання" in this owner's requests meant pages/URLs on the site (shown with a count), not ad tracking links.

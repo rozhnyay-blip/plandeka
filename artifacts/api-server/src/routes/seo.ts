@@ -1,5 +1,9 @@
 import { Router, type IRouter, type Request } from "express";
+import { eq } from "drizzle-orm";
+import { db, seoPagesTable } from "@workspace/db";
+import { GetSeoPageResponse } from "@workspace/api-zod";
 import { loadCatalog } from "./catalog";
+import { serializePage } from "../lib/seo-pages";
 
 /**
  * Search-engine endpoints built from the live catalog, so every active size
@@ -29,6 +33,7 @@ function originOf(req: Request) {
 router.get("/sitemap.xml", async (req, res): Promise<void> => {
   const origin = originOf(req);
   const { sizes } = await loadCatalog();
+  const pages = await db.select().from(seoPagesTable);
   const urls = [
     `  <url>
     <loc>${origin}/</loc>
@@ -42,6 +47,14 @@ ${PHOTOS.map((p) => `    <image:image><image:loc>${origin}/photos/${p}</image:lo
     <changefreq>weekly</changefreq>
     <priority>${s.popular ? "0.9" : "0.8"}</priority>
     <image:image><image:loc>${origin}/photos/IMG_9193.jpeg</image:loc></image:image>
+  </url>`,
+    ),
+    ...pages.map(
+      (p) => `  <url>
+    <loc>${origin}/tenty/${p.slug}</loc>
+    <lastmod>${p.createdAt.toISOString().slice(0, 10)}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
   </url>`,
     ),
   ];
@@ -105,6 +118,13 @@ ${items.join("\n")}
 </rss>
 `,
     );
+});
+
+router.get("/pages/:slug", async (req, res): Promise<void> => {
+  const [row] = await db.select().from(seoPagesTable).where(eq(seoPagesTable.slug, String(req.params.slug)));
+  if (!row) { res.status(404).json({ error: "Сторінку не знайдено." }); return; }
+  res.set("Cache-Control", "public, max-age=60");
+  res.json(GetSeoPageResponse.parse(serializePage(row)));
 });
 
 export default router;

@@ -418,6 +418,112 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/LiveVisitor"
+  /pages/{slug}:
+    get:
+      operationId: getSeoPage
+      tags: [catalog]
+      summary: Public landing page for a search query
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoPage"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/seo-pages:
+    get:
+      operationId: listAdminSeoPages
+      tags: [admin]
+      responses:
+        "200":
+          description: Owner-created pages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeoPage"
+    post:
+      operationId: createAdminSeoPage
+      tags: [admin]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeoPageInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoPage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/seo-pages/{id}:
+    put:
+      operationId: updateAdminSeoPage
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SeoPageInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeoPage"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteAdminSeoPage
+      tags: [admin]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
 components:
   parameters:
     DaysParam:
@@ -430,6 +536,34 @@ components:
         minimum: 0
         maximum: 365
   schemas:
+    SeoPage:
+      type: object
+      required: [id, slug, title, intro, sizeIds, createdAt]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        title: { type: string }
+        intro: { type: string }
+        sizeIds:
+          type: array
+          items: { type: integer }
+        createdAt: { type: string, format: date-time }
+    SeoPageInput:
+      type: object
+      required: [title, intro, sizeIds]
+      properties:
+        title:
+          type: string
+          minLength: 3
+          maxLength: 80
+        intro:
+          type: string
+          maxLength: 1500
+        sizeIds:
+          type: array
+          minItems: 1
+          maxItems: 30
+          items: { type: integer }
     PaymentDetails:
       type: object
       required: [enabled, recipient, account, bank, instructions]

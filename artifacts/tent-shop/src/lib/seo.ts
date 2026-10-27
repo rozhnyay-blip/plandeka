@@ -44,8 +44,8 @@ export function applyRouteSeo(path: string) {
     setPageMeta({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: '/' });
     return;
   }
-  // Size pages set their own tags once the catalog has loaded.
-  if (path.startsWith('/tent/')) return;
+  // Size and landing pages set their own tags once their data has loaded.
+  if (path.startsWith('/tent/') || path.startsWith('/tenty/')) return;
   const titles: [RegExp, string][] = [
     [/^\/checkout/, 'Оформлення замовлення | Тенти PLANDEKA'],
     [/^\/order\//, 'Замовлення прийнято | Тенти PLANDEKA'],

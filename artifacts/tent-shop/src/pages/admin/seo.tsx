@@ -5,10 +5,9 @@ import {
 } from 'lucide-react';
 import { useGetCatalog } from '@workspace/api-client-react';
 import { useToast } from '@/hooks/use-toast';
-import { PageHead, Panel, Skel, ErrorBox } from '@/components/admin/ui';
+import { PageHead, Panel, ErrorBox } from '@/components/admin/ui';
+import { IconBtn, SeoLinks } from '@/components/admin/seo-links';
 import { PROD_URL } from '@/lib/seo';
-import { sizePath, sizeSeo } from '@/lib/sizes';
-import { fmtM, uah } from '@/lib/cart';
 
 const BASE = import.meta.env.BASE_URL;
 const PROPERTY = `${PROD_URL}/`;
@@ -50,9 +49,11 @@ async function runChecks(sizesCount: number): Promise<CheckResult[]> {
     safe('sitemap', 'Карта сайту для Google', async () => {
       const r = await fetchText('api/sitemap.xml');
       if (!r.ok) return push('sitemap', 'Карта сайту для Google', 'fail', 'Карта не відкривається');
-      const pages = (r.text.match(/<loc>[^<]*\/tent\//g) ?? []).length;
-      push('sitemap', 'Карта сайту для Google', pages >= sizesCount ? 'ok' : 'warn',
-        `${pages + 1} сторінок: головна + ${pages} сторінок розмірів`);
+      const sizePages = (r.text.match(/<loc>[^<]*\/tent\//g) ?? []).length;
+      const ownPages = (r.text.match(/<loc>[^<]*\/tenty\//g) ?? []).length;
+      const total = (r.text.match(/<url>/g) ?? []).length;
+      push('sitemap', 'Карта сайту для Google', sizePages >= sizesCount ? 'ok' : 'warn',
+        `${total} сторінок: головна, ${sizePages} розмірів${ownPages ? `, ${ownPages} ваших` : ''}`);
     }),
     safe('feed', 'Товари для Google Покупок', async () => {
       const r = await fetchText('api/merchant-feed.xml');
@@ -66,11 +67,11 @@ async function runChecks(sizesCount: number): Promise<CheckResult[]> {
       const html = r.text;
       const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
       const desc = html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '';
-      const ld = (html.match(/application\/ld\+json/g) ?? []).length;
+      const types = ['OnlineStore', 'WebSite', 'FAQPage'].filter((t) => html.includes(`"${t}"`));
       const verified = html.includes('google-site-verification');
       push('title', 'Заголовок у Google', title.length >= 30 && title.length <= 70 ? 'ok' : 'warn', `${title.length} символів — «${title}»`);
       push('desc', 'Опис під заголовком', desc.length >= 70 && desc.length <= 170 ? 'ok' : 'warn', `${desc.length} символів`);
-      push('ld', 'Розширені результати (зірочки, ціни, FAQ)', ld >= 2 ? 'ok' : 'warn', `${ld} блоки розмітки: магазин, сайт, питання; ціни додаються на сторінках`);
+      push('ld', 'Розширені результати (ціни, FAQ)', types.length === 3 ? 'ok' : 'warn', `Розмітка: ${types.length ? types.join(', ') : 'немає'}; ціни додаються на сторінках розмірів`);
       push('verify', 'Підтвердження в Search Console', verified ? 'ok' : 'fail', verified ? 'Код Google на місці' : 'Код підтвердження зник');
     }),
     safe('icons', 'Іконка сайту і картинка для соцмереж', async () => {
@@ -132,15 +133,6 @@ function ToolLink({ href, icon: Icon, title, text, testId }: { href: string; ico
         <span className="mt-0.5 block text-xs text-muted-foreground">{text}</span>
       </span>
     </a>
-  );
-}
-
-function IconBtn({ href, onClick, label, children, testId }: { href?: string; onClick?: () => void; label: string; children: React.ReactNode; testId: string }) {
-  const cls = 'inline-flex items-center gap-1.5 rounded-sm border border-border px-2.5 py-1.5 text-xs font-bold transition hover:border-primary hover:text-primary';
-  return href ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" title={label} className={cls} data-testid={testId}>{children}</a>
-  ) : (
-    <button type="button" onClick={onClick} title={label} className={cls} data-testid={testId}>{children}</button>
   );
 }
 
@@ -235,9 +227,9 @@ export default function AdminSeo() {
         </div>
       </Panel>
 
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {/* MERCHANT */}
-        <Panel title="Тенти в Google Покупках — безкоштовно" hint="Картки з фото й ціною над звичайними результатами" i={2}>
+        <Panel title="Тенти в Google Покупках — безкоштовно" hint="Картки з фото й ціною над звичайними результатами" i={2} className="min-w-0">
           <ol className="space-y-3 text-sm">
             {[
               <>Відкрийте <a className="font-bold text-primary underline" href="https://merchants.google.com/" target="_blank" rel="noopener noreferrer">Merchant Center</a> тим самим Google-акаунтом, що й Search Console.</>,
@@ -266,7 +258,7 @@ export default function AdminSeo() {
         </Panel>
 
         {/* KEYWORDS */}
-        <Panel title="Де ви в Google" hint="Відкриває пошук як в Україні — знайдіть PLANDEKA" i={3}>
+        <Panel title="Де ви в Google" hint="Відкриває пошук як в Україні — знайдіть PLANDEKA" i={3} className="min-w-0">
           <div className="flex flex-wrap gap-2">
             {KEYWORDS.map((k) => (
               <a key={k} href={googleQ(k)} target="_blank" rel="noopener noreferrer" data-testid={`link-kw-${k}`}
@@ -282,45 +274,7 @@ export default function AdminSeo() {
         </Panel>
       </div>
 
-      {/* SIZE PAGES */}
-      <Panel title="Сторінки розмірів" hint="Так кожна сторінка виглядатиме в результатах Google" i={4}>
-        {catalog.isLoading ? (
-          <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skel key={i} className="h-24" />)}</div>
-        ) : catalog.isError ? (
-          <ErrorBox onRetry={() => catalog.refetch()} />
-        ) : (
-          <div className="divide-y divide-border">
-            {sizes.map((s) => {
-              const url = `${PROD_URL}${sizePath(s.width, s.length)}`;
-              const { title, description } = sizeSeo(s);
-              const q = `тент ${fmtM(s.width)}х${fmtM(s.length)}`;
-              return (
-                <div key={s.id} className="grid gap-3 py-4 md:grid-cols-[1fr_auto] md:items-center" data-testid={`row-seo-size-${s.id}`}>
-                  <div className="min-w-0 max-w-2xl">
-                    <p className="flex items-center gap-2 text-xs text-[#4d5156]">
-                      <span className="grid h-5 w-5 place-items-center rounded-full bg-primary"><span className="eyelet scale-[0.45]" /></span>
-                      <span className="truncate">{new URL(PROD_URL).host} › tent › {sizePath(s.width, s.length).split('/').pop()}</span>
-                    </p>
-                    <p className="mt-1 truncate text-lg leading-snug text-[#1a0dab]">{title}</p>
-                    <p className="line-clamp-2 text-sm text-[#4d5156]">{description}</p>
-                    <p className="mt-1 text-xs text-[#4d5156]">
-                      {s.prices.map((p) => `${p.densityGrams} г/м²: ${uah(p.price)}`).join(' · ')} · {s.prices.some((p) => p.available) ? 'В наявності' : 'Немає'}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5 md:max-w-[260px] md:justify-end">
-                    <IconBtn testId={`button-seo-open-${s.id}`} label="Відкрити сторінку" href={`${BASE}${sizePath(s.width, s.length).slice(1)}`}><ExternalLink className="h-3.5 w-3.5" /> Відкрити</IconBtn>
-                    <IconBtn testId={`button-seo-copy-${s.id}`} label="Копіювати посилання" onClick={() => copy(url, 'Посилання')}><Copy className="h-3.5 w-3.5" /> Посилання</IconBtn>
-                    <IconBtn testId={`button-seo-index-${s.id}`} label="Перевірити / запросити індексування" href={inspectUrl(url)}><FileSearch className="h-3.5 w-3.5" /> В індекс</IconBtn>
-                    <IconBtn testId={`button-seo-rich-${s.id}`} label="Тест розширених результатів" href={richUrl(url)}><Sparkles className="h-3.5 w-3.5" /> Розмітка</IconBtn>
-                    <IconBtn testId={`button-seo-speed-${s.id}`} label="Швидкість" href={speedUrl(url)}><Gauge className="h-3.5 w-3.5" /> Швидкість</IconBtn>
-                    <IconBtn testId={`button-seo-search-${s.id}`} label={`Пошук «${q}»`} href={googleQ(q)}><Search className="h-3.5 w-3.5" /> «{q}»</IconBtn>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Panel>
+      {catalog.isError ? <ErrorBox onRetry={() => catalog.refetch()} /> : <SeoLinks sizes={sizes} loading={catalog.isLoading} i={4} />}
     </div>
   );
 }

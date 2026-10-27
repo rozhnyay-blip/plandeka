@@ -5,6 +5,30 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface SeoPage {
+  id: number;
+  slug: string;
+  title: string;
+  intro: string;
+  sizeIds: number[];
+  createdAt: string;
+}
+
+export interface SeoPageInput {
+  /**
+     * @minLength 3
+     * @maxLength 80
+     */
+  title: string;
+  /** @maxLength 1500 */
+  intro: string;
+  /**
+     * @minItems 1
+     * @maxItems 30
+     */
+  sizeIds: number[];
+}
+
 export interface PaymentDetails {
   enabled: boolean;
   /** @maxLength 120 */

@@ -47,6 +47,8 @@ export * from './orderStatus';
 export * from './paymentDetails';
 export * from './searchDeliveryBranchesParams';
 export * from './searchDeliveryCitiesParams';
+export * from './seoPage';
+export * from './seoPageInput';
 export * from './sizeInterest';
 export * from './sizePrice';
 export * from './sourceStat';
