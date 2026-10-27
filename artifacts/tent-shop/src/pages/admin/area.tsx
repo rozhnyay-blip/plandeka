@@ -7,6 +7,7 @@ import AdminOrders from '@/pages/admin/orders';
 import AdminInventory from '@/pages/admin/inventory';
 import AdminAnalytics from '@/pages/admin/analytics';
 import AdminVisitors from '@/pages/admin/visitors';
+import AdminSeo from '@/pages/admin/seo';
 
 export default function AdminArea() {
   const [location] = useLocation();
@@ -19,6 +20,7 @@ export default function AdminArea() {
           <Route path="/admin/inventory" component={AdminInventory} />
           <Route path="/admin/analytics" component={AdminAnalytics} />
           <Route path="/admin/visitors" component={AdminVisitors} />
+          <Route path="/admin/seo" component={AdminSeo} />
           <Route component={NotFound} />
         </Switch>
       </ErrorBoundary>

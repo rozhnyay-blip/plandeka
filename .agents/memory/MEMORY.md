@@ -1,6 +1,6 @@
 - [Owner cabinet access](owner-access.md) — OWNER_EMAILS allowlist; how to test admin API with a temporary Clerk test user
 - [Delivery directory](delivery-directory.md) — public Nova Poshta address lookup, not shipment/account access
 - [Manual payment](manual-payment.md) — owner-verified transfers, separate from fulfillment; no automatic charging or refunds
-- [SEO setup](seo.md) — published URL is hardcoded in search tags; live prices come from catalog; FAQ markup must match page
+- [SEO setup](seo.md) — prod URL hardcoded in tags; per-size pages + live sitemap/Merchant feed from catalog; FAQ markup must match page
 - [Direct checkout](direct-checkout.md) — selected tarp goes straight to the customer form, without a separate cart step
 - [Advertising economics](advertising-economics.md) — owner reports 5 UAH profit per m²; use area-based margins when discussing advertising

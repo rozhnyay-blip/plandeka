@@ -12,6 +12,7 @@ import NotFound from '@/pages/not-found';
 import Home from '@/pages/home';
 import Checkout from '@/pages/checkout';
 import OrderPage from '@/pages/order';
+import TentSizePage from '@/pages/tent-size';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { CartProvider } from '@/lib/cart';
 import { setTrackingEnabled, track } from '@/lib/analytics';
@@ -171,6 +172,7 @@ function Storefront() {
         <RoutedErrorBoundary>
           <Switch>
             <Route path="/" component={Home} />
+            <Route path="/tent/:slug" component={TentSizePage} />
             <Route path="/checkout" component={Checkout} />
             <Route path="/order/:orderNumber" component={OrderPage} />
             <Route component={NotFound} />

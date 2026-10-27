@@ -1,7 +1,9 @@
 import { Link } from 'wouter';
 import { PhoneCall, ShoppingBag } from 'lucide-react';
 import { useAuth } from '@clerk/react';
-import { useCart } from '@/lib/cart';
+import { useGetCatalog } from '@workspace/api-client-react';
+import { useCart, fmtM } from '@/lib/cart';
+import { sizePath } from '@/lib/sizes';
 
 export function SiteHeader() {
   const { count, pulse } = useCart();
@@ -33,10 +35,10 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-semibold md:flex">
-          <a href="#catalog" className="opacity-80 transition hover:text-accent hover:opacity-100">Розміри і ціни</a>
-          <a href="#uses" className="opacity-80 transition hover:text-accent hover:opacity-100">Для чого</a>
-          <a href="#delivery" className="opacity-80 transition hover:text-accent hover:opacity-100">Доставка</a>
-          <a href="#faq" className="opacity-80 transition hover:text-accent hover:opacity-100">Питання</a>
+          <a href={`${import.meta.env.BASE_URL}#catalog`} className="opacity-80 transition hover:text-accent hover:opacity-100">Розміри і ціни</a>
+          <a href={`${import.meta.env.BASE_URL}#uses`} className="opacity-80 transition hover:text-accent hover:opacity-100">Для чого</a>
+          <a href={`${import.meta.env.BASE_URL}#delivery`} className="opacity-80 transition hover:text-accent hover:opacity-100">Доставка</a>
+          <a href={`${import.meta.env.BASE_URL}#faq`} className="opacity-80 transition hover:text-accent hover:opacity-100">Питання</a>
         </nav>
         <div className="flex items-center gap-2">
           {isLoaded && isSignedIn ? (
@@ -83,6 +85,8 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const catalog = useGetCatalog();
+  const sizes = catalog.data?.sizes ?? [];
   return (
     <footer className="mt-24 bg-secondary text-secondary-foreground">
       <div className="tape h-1.5" />
@@ -105,6 +109,20 @@ export function SiteFooter() {
           </a>
         </div>
       </div>
+      {sizes.length > 0 && (
+        <nav aria-label="Розміри тентів" className="mx-auto max-w-6xl border-t border-secondary-foreground/15 px-4 py-8">
+          <p className="text-sm font-bold text-accent">Тенти за розміром</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+            {sizes.map((s) => (
+              <li key={s.id}>
+                <Link href={sizePath(s.width, s.length)} data-testid={`link-footer-size-${s.id}`} className="opacity-75 transition hover:text-accent hover:opacity-100">
+                  Тент {fmtM(s.width)}×{fmtM(s.length)} м
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <p className="pb-8 text-center text-xs opacity-50">© {new Date().getFullYear()} Тенти PLANDEKA</p>
     </footer>
   );

@@ -10,7 +10,7 @@ import { LOW_STOCK_THRESHOLD, loadStockMap, stockKey } from "../lib/stock";
 
 const router: IRouter = Router();
 
-async function loadCatalog() {
+export async function loadCatalog() {
   const densities = await db
     .select()
     .from(densitiesTable)

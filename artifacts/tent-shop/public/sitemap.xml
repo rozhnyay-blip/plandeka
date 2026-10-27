@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>https://maghazin-tientiv-plandeka.replit.app/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-    <image:image><image:loc>https://maghazin-tientiv-plandeka.replit.app/photos/IMG_9193.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://maghazin-tientiv-plandeka.replit.app/photos/IMG_9156.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://maghazin-tientiv-plandeka.replit.app/photos/IMG_9192.jpeg</image:loc></image:image>
-    <image:image><image:loc>https://maghazin-tientiv-plandeka.replit.app/photos/IMG_9189.jpeg</image:loc></image:image>
-  </url>
-</urlset>
+<!-- The page list is generated live from the catalog: every size gets its own page. -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://maghazin-tientiv-plandeka.replit.app/api/sitemap.xml</loc>
+  </sitemap>
+</sitemapindex>

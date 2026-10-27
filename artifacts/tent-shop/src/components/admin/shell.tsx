@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { Link, Redirect, useLocation } from 'wouter';
 import { useAuth, useClerk } from '@clerk/react';
 import { useGetAdminMe, getGetAdminMeQueryKey, useGetAdminLive, getGetAdminLiveQueryKey } from '@workspace/api-client-react';
-import { BarChart3, Gauge, LogOut, Package, ReceiptText, Store, Users, ShieldX } from 'lucide-react';
+import { BarChart3, Gauge, LogOut, Package, ReceiptText, Rocket, Store, Users, ShieldX } from 'lucide-react';
 import { Skel } from './ui';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -13,6 +13,7 @@ const NAV = [
   { href: '/admin/inventory', label: 'Склад і ціни', short: 'Склад', icon: Package },
   { href: '/admin/analytics', label: 'Відвідувачі', short: 'Аналіт.', icon: BarChart3 },
   { href: '/admin/visitors', label: 'Хто на сайті', short: 'Онлайн', icon: Users },
+  { href: '/admin/seo', label: 'SEO+', short: 'SEO+', icon: Rocket },
 ];
 
 function statusOf(e: unknown) {
@@ -95,7 +96,7 @@ function Frame({ email, children }: { email: string | null; children: ReactNode 
 
       <main className="min-w-0 px-4 pb-28 pt-6 sm:px-6 md:pb-12 lg:px-8">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-secondary bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t-2 border-secondary bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
         {NAV.map(({ href, short, icon: Icon }) => (
           <Link key={href} href={href} data-testid={`tab-${href.split('/').pop()}`} className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${active(href) ? 'text-primary' : 'text-muted-foreground'}`}>
             <Icon className="h-5 w-5" /> {short}

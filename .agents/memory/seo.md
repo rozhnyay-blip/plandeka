@@ -7,3 +7,9 @@ Canonical, Open Graph, structured data, robots.txt and sitemap.xml use the absol
 **Why:** the owner wants Google searches like "тент брезент" to find the shop; stale prices in markup can cause Google warnings.
 
 **How to apply:** if the owner connects a custom domain, replace the published URL in index.html, robots.txt and sitemap.xml. When FAQ text changes, update the matching static FAQ markup. Keep checkout, order and cabinet pages out of search.
+
+## Size pages, sitemap, Merchant feed
+- Every active size has its own indexable page; the slug rule is duplicated in the storefront and the API and must stay identical (dot → dash, so the SPA rewrite never sees a file extension).
+- public/sitemap.xml is only a sitemap index pointing at the live API sitemap — do not turn it back into a static list (new sizes would be missed).
+- The Merchant feed is built from the live catalog (one item per size × density); prices/stock edited in the cabinet flow to Google automatically.
+**Why:** owner wanted search coverage for queries like «тент 6х10» without maintaining files by hand.
