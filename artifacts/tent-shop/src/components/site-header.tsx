@@ -98,6 +98,8 @@ export function SiteFooter() {
         <div className="text-sm opacity-80">
           <p className="font-bold text-accent">Оплата</p>
           <p className="mt-2">Накладений платіж або передоплата на картку</p>
+          <p className="mt-4 font-bold text-accent">Повернення</p>
+          <Link href="/povernennya" data-testid="link-footer-returns" className="mt-2 inline-block underline-offset-2 transition hover:text-accent hover:underline">14 днів на повернення — умови</Link>
         </div>
         <div className="text-sm opacity-80">
           <p className="font-bold text-accent">Важливо</p>

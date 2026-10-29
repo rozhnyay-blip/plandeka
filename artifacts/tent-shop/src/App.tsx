@@ -14,6 +14,7 @@ import Checkout from '@/pages/checkout';
 import OrderPage from '@/pages/order';
 import TentSizePage from '@/pages/tent-size';
 import SeoLandingPage from '@/pages/seo-landing';
+import ReturnsPage, { RETURNS_PATH } from '@/pages/returns';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
 import { CartProvider } from '@/lib/cart';
 import { setTrackingEnabled, track } from '@/lib/analytics';
@@ -175,6 +176,7 @@ function Storefront() {
             <Route path="/" component={Home} />
             <Route path="/tent/:slug" component={TentSizePage} />
             <Route path="/tenty/:slug" component={SeoLandingPage} />
+            <Route path={RETURNS_PATH} component={ReturnsPage} />
             <Route path="/checkout" component={Checkout} />
             <Route path="/order/:orderNumber" component={OrderPage} />
             <Route component={NotFound} />
