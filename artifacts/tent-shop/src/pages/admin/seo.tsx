@@ -21,7 +21,7 @@ const richUrl = (url: string) => `https://search.google.com/test/rich-results?ur
 const speedUrl = (url: string) => `https://pagespeed.web.dev/report?url=${enc(url)}&form_factor=mobile`;
 const googleQ = (q: string) => `https://www.google.com/search?q=${enc(q)}&hl=uk&gl=ua`;
 
-const KEYWORDS = ['тент купити', 'брезент купити', 'тент з люверсами', 'тент на причіп', 'тент для сіна', 'тент для дров', 'тент PLANDEKA', 'брезент 120 г/м2'];
+const KEYWORDS = ['тент купити', 'брезент купити', 'накриття купити', 'тентове полотно', 'сіра плівка для накриття', 'навіс з тенту', 'тент з люверсами', 'тент на причіп', 'тент для сіна', 'тент для дров', 'тент PLANDEKA'];
 
 type Status = 'ok' | 'warn' | 'fail';
 type CheckResult = { id: string; label: string; status: Status; detail: string };

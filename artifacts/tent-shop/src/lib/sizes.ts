@@ -25,7 +25,7 @@ export function sizeSeo(s: SizeLike) {
   const minPrice = Math.min(...(inStock.length ? inStock : s.prices).map((p) => p.price));
   const priceList = s.prices.map((p) => `${p.densityGrams} г/м² — ${p.price.toLocaleString('uk-UA')} грн`).join(', ');
   return {
-    title: `Тент ${d} купити — ціна від ${minPrice} грн | PLANDEKA`,
-    description: `Тент (брезент) ${d}, ${fmtM(s.area)} м², з люверсами приблизно кожен метр. ${priceList}. Доставка Новою Поштою по Україні, оплата при отриманні.`,
+    title: `Тент ${d} купити — брезент від ${minPrice} грн | PLANDEKA`,
+    description: `Тент (брезент, тентове полотно) ${d}, ${fmtM(s.area)} м², з люверсами — для накриття або навісу. ${priceList}. Доставка Новою Поштою по Україні.`,
   };
 }

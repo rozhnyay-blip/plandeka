@@ -80,8 +80,8 @@ router.get("/merchant-feed.xml", async (req, res): Promise<void> => {
       const slug = sizeSlug(s.width, s.length);
       const dims = `${human(s.width)}×${human(s.length)} м`;
       const weightKg = Math.round(((s.area * p.densityGrams) / 1000) * 10) / 10;
-      const title = `Тент PLANDEKA ${dims}, ${p.densityGrams} г/м² — брезент з люверсами`;
-      const description = `Сірий тент (брезент) PLANDEKA ${dims}, площа ${human(s.area)} м², щільність ${p.densityGrams} г/м²${d ? ` («${d.title}»)` : ""}. Металеві люверси по периметру приблизно кожен метр, посилені кути, не пропускає воду. Тканий армований поліетилен, новий, з Польщі. Доставка Новою Поштою по Україні, оплата при отриманні.`;
+      const title = `Тент брезент ${dims}, ${p.densityGrams} г/м² — сірий, з люверсами, PLANDEKA`;
+      const description = `Сірий тент (брезент) PLANDEKA ${dims}, площа ${human(s.area)} м², щільність ${p.densityGrams} г/м²${d ? ` («${d.title}»)` : ""}. Металеві люверси по периметру приблизно кожен метр, посилені кути, не пропускає воду. Тканий армований поліетилен (тентове полотно), новий, з Польщі. Для накриття дров, сіна, авто, причепа або як навіс. Доставка Новою Поштою по Україні, оплата при отриманні.`;
       return `    <item>
       <g:id>PLD-${slug}-${p.densityGrams}</g:id>
       <g:item_group_id>PLD-${slug}</g:item_group_id>

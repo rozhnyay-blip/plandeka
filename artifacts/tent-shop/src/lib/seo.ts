@@ -2,9 +2,9 @@
 /** Published address. Search tags must always point here, never at the dev preview. */
 export const PROD_URL = 'https://maghazin-tientiv-plandeka.replit.app';
 
-const HOME_TITLE = 'Тент брезент купити — тенти з люверсами від 300 грн | PLANDEKA';
+const HOME_TITLE = 'Тент брезент купити — сіра плівка, накриття, навіс | PLANDEKA';
 const HOME_DESCRIPTION =
-  'Тенти (брезенти) PLANDEKA з Польщі: 14 розмірів від 2×3 до 15×20 м, 120 і 160 г/м², люверси по периметру. Ціна від 300 грн. Доставка Новою Поштою, оплата при отриманні.';
+  'Тент, брезент, сіре тентове полотно з люверсами для накриття і навісу. 14 розмірів від 2×3 до 15×20 м, від 300 грн. Доставка Новою Поштою по Україні.';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);

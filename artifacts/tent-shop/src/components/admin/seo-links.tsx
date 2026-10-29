@@ -37,6 +37,9 @@ const IDEAS: { title: string; min: number; max: number }[] = [
   { title: 'Тент для басейну', min: 15, max: 60 },
   { title: 'Тент на авто', min: 15, max: 60 },
   { title: 'Брезент водонепроникний', min: 12, max: 120 },
+  { title: 'Навіс з тенту', min: 12, max: 60 },
+  { title: 'Тентове полотно', min: 6, max: 1000 },
+  { title: 'Сіра плівка для накриття', min: 6, max: 60 },
 ];
 
 export function IconBtn({ href, onClick, label, children, testId, danger }: { href?: string; onClick?: () => void; label: string; children: ReactNode; testId: string; danger?: boolean }) {
