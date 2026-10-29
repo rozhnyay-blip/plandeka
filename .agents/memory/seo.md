@@ -15,3 +15,4 @@ Canonical, Open Graph, structured data, robots.txt and sitemap.xml use the absol
 **Why:** owner wanted search coverage for queries like «тент 6х10» without maintaining files by hand.
 - Owner can create query landing pages ("Створити посилання" in SEO+) at /tenty/<slug>; slug is Latin transliteration and stays fixed while the title is unchanged, so Google-known URLs don't break.
 - "Посилання" in this owner's requests meant pages/URLs on the site (shown with a count), not ad tracking links.
+- Second Google account (for a separate Merchant Center) verifies via public/google1daafd1981e970d8.html — never delete it, nor the existing google-site-verification meta. **Why:** one Google login allows only one Merchant Center and the owner already uses theirs for another shop.
