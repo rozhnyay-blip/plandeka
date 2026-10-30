@@ -41,6 +41,13 @@ router.get("/sitemap.xml", async (req, res): Promise<void> => {
     <priority>1.0</priority>
 ${PHOTOS.map((p) => `    <image:image><image:loc>${origin}/photos/${p}</image:loc></image:image>`).join("\n")}
   </url>`,
+    ...["/dostavka-i-oplata", "/povernennya"].map(
+      (path) => `  <url>
+    <loc>${origin}${path}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>`,
+    ),
     ...sizes.map(
       (s) => `  <url>
     <loc>${origin}/tent/${sizeSlug(s.width, s.length)}</loc>
