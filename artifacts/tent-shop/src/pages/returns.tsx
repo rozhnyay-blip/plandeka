@@ -62,6 +62,7 @@ export default function ReturnsPage() {
         className="mt-12 inline-flex items-center gap-2 rounded-sm bg-secondary px-6 py-4 font-bold text-secondary-foreground transition hover:brightness-110">
         <PhoneCall className="h-4 w-4" /> 096 607 67 87
       </a>
+      <p className="mt-3 text-sm text-muted-foreground">Електронна пошта: <a href="mailto:plandeka.shop@gmail.com" className="font-bold text-foreground underline underline-offset-2" data-testid="link-returns-email">plandeka.shop@gmail.com</a></p>
     </div>
   );
 }

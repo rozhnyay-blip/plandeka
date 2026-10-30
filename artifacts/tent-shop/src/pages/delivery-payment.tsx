@@ -63,6 +63,7 @@ export default function DeliveryPaymentPage() {
           className="mt-4 inline-flex items-center gap-2 rounded-sm bg-secondary px-5 py-3 font-bold text-secondary-foreground transition hover:brightness-110">
           <PhoneCall className="h-4 w-4" /> 096 607 67 87
         </a>
+        <p className="mt-3 text-sm">Електронна пошта: <a href="mailto:plandeka.shop@gmail.com" className="font-bold underline underline-offset-2" data-testid="link-delivery-email">plandeka.shop@gmail.com</a></p>
       </div>
     </div>
   );

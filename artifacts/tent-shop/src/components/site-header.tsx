@@ -110,6 +110,9 @@ export function SiteFooter() {
             <PhoneCall className="h-4 w-4" />
             096 607 67 87
           </a>
+          <a href="mailto:plandeka.shop@gmail.com" className="mt-2 block break-all text-sm underline-offset-2 transition hover:text-accent hover:underline" data-testid="link-footer-email">
+            plandeka.shop@gmail.com
+          </a>
         </div>
       </div>
       {sizes.length > 0 && (
