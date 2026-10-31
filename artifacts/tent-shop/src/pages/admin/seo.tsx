@@ -74,6 +74,12 @@ async function runChecks(sizesCount: number): Promise<CheckResult[]> {
       push('ld', 'Розширені результати (ціни, FAQ)', types.length === 3 ? 'ok' : 'warn', `Розмітка: ${types.length ? types.join(', ') : 'немає'}; ціни додаються на сторінках розмірів`);
       push('verify', 'Підтвердження в Search Console', verified ? 'ok' : 'fail', verified ? 'Код Google на місці' : 'Код підтвердження зник');
     }),
+    safe('verifyFile', 'HTML-файл підтвердження Google', async () => {
+      const r = await fetchText('google1daafd1981e970d8.html');
+      const hosted = r.ok && r.text.trim() === 'google-site-verification: google1daafd1981e970d8.html';
+      push('verifyFile', 'HTML-файл підтвердження Google', hosted ? 'ok' : 'fail',
+        hosted ? 'Файл доступний на сайті — не видаляйте й не перейменовуйте його' : 'Файл не відкривається; Merchant Center може не підтвердити цей акаунт');
+    }),
     safe('icons', 'Іконка сайту і картинка для соцмереж', async () => {
       const og = document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content ?? '';
       const ogPath = og ? new URL(og, window.location.href).pathname : '';
@@ -91,7 +97,7 @@ async function runChecks(sizesCount: number): Promise<CheckResult[]> {
       push('speed', 'Швидкість відповіді', ms < 800 ? 'ok' : ms < 2000 ? 'warn' : 'fail', `Каталог відповів за ${ms} мс`);
     }),
   ]);
-  const order = ['robots', 'sitemap', 'feed', 'title', 'desc', 'ld', 'verify', 'icons', 'speed'];
+  const order = ['robots', 'sitemap', 'feed', 'title', 'desc', 'ld', 'verify', 'verifyFile', 'icons', 'speed'];
   return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
@@ -193,7 +199,7 @@ export default function AdminSeo() {
             </p>
             <p className="mt-1 text-sm opacity-70">
               {score === null
-                ? `Натисніть «Перевірити сайт» — за секунду перевірю карту сайту, фід товарів, заголовки, розмітку і швидкість. Для кожного з ${sizes.length || 14} розмірів уже створена окрема сторінка, яку Google може знайти за запитом на кшталт «тент 6х10».`
+                ? `Натисніть «Перевірити сайт» — перевірю карту сайту, фід товарів, підтвердження Google, розмітку і швидкість. Для кожного з ${sizes.length || 14} розмірів уже створена окрема сторінка, яку Google може знайти за запитом на кшталт «тент 6х10».`
                 : 'Сторінки розмірів, карта сайту і фід оновлюються самі, коли ви змінюєте ціни чи наявність у «Склад і ціни».'}
             </p>
             {results && (
@@ -232,8 +238,8 @@ export default function AdminSeo() {
         <Panel title="Тенти в Google Покупках — безкоштовно" hint="Картки з фото й ціною над звичайними результатами" i={2} className="min-w-0">
           <ol className="space-y-3 text-sm">
             {[
-              <>Відкрийте <a className="font-bold text-primary underline" href="https://merchants.google.com/" target="_blank" rel="noopener noreferrer">Merchant Center</a> тим самим Google-акаунтом, що й Search Console.</>,
-              <>Підтвердіть сайт — він уже підтверджений у Search Console, тож це один клік.</>,
+              <>Відкрийте <a className="font-bold text-primary underline" href="https://merchants.google.com/" target="_blank" rel="noopener noreferrer">Merchant Center</a> потрібним Google-акаунтом і перевірте, що вибрано саме магазин PLANDEKA.</>,
+              <>Підтвердіть сайт. Якщо Merchant Center відкрито іншим акаунтом, використайте HTML-файл підтвердження — він уже розміщений на сайті. Не перейменовуйте й не видаляйте його.</>,
               <>«Товари» → «Додати товари» → «Додати з файлу» → «Посилання на файл» і вставте:</>,
               <>Розклад — щодня. Google сам підтягуватиме ціни та наявність з кабінету.</>,
             ].map((step, i) => (
@@ -251,6 +257,9 @@ export default function AdminSeo() {
               </li>
             ))}
           </ol>
+          <p className="mt-4 rounded-sm border border-accent/40 bg-accent/10 p-3 text-xs">
+            На сайті вказано, що покупець оплачує доставку за чинним тарифом Нової Пошти. Не обирайте в Google «Безкоштовна доставка» або фіксовану суму, якщо фактично ви її не оплачуєте.
+          </p>
           <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-3">
             <IconBtn testId="button-open-feed" label="Відкрити фід" href={`${BASE}api/merchant-feed.xml`}><ExternalLink className="h-3.5 w-3.5" /> Відкрити фід</IconBtn>
             <IconBtn testId="button-copy-sitemap" label="Копіювати карту сайту" onClick={() => copy(SITEMAP_URL, 'Карту сайту')}><Copy className="h-3.5 w-3.5" /> Карта сайту</IconBtn>
