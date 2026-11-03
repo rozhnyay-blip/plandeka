@@ -45,7 +45,7 @@ export function applyRouteSeo(path: string) {
     return;
   }
   // Size and landing pages set their own tags once their data has loaded.
-  if (path.startsWith('/tent/') || path.startsWith('/tenty/') || path === '/povernennya' || path === '/dostavka-i-oplata') return;
+  if (path.startsWith('/tent/') || path.startsWith('/tenty/') || path.startsWith('/tenty-dlia/') || path === '/povernennya' || path === '/dostavka-i-oplata') return;
   const titles: [RegExp, string][] = [
     [/^\/checkout/, 'Оформлення замовлення | Тенти PLANDEKA'],
     [/^\/order\//, 'Замовлення прийнято | Тенти PLANDEKA'],

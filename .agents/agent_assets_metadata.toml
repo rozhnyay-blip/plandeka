@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "q1bgVv9YJzjJEOLyCucFN"
+uri = "file://generated-artifacts/plandeka-seo-competitor-report-uk.pdf"
+type = "pdf"
+title = "SEO-конкурентний звіт PLANDEKA (PDF)"
+description = "5-сторінкове порівняння помітних продавців і маркетплейсів України, SEO-пріоритети, технічна знахідка, план дій і джерела. Станом на 3 листопада 2026 року."
+logical_id = "1efbaa7f-0457-4b4e-a8b3-b9aca65b5fac"
+content_hash = "sha256:e15efa8e72f75b0cabe2d86d7bba4bf91b307908107ca11eec34090ad7d3aa79"
+size = 139987
+mtime_ms = 1793722349992
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:432291e5-9d36-4e4b-854e-b64244ca5ee8/1efbaa7f-0457-4b4e-a8b3-b9aca65b5fac/edea4382-94a6-4766-a2f9-9053ec92610c"
+storage_version_token = "1793722548304265"
+content_type = "application/pdf"
+
+[[outputs]]
+id = "7ZJIdPFZ0xpy1qPeqiwhf"
+uri = "file://generated-artifacts/plandeka-seo-competitor-report-uk.html"
+type = "html"
+title = "Вебверсія SEO-звіту PLANDEKA"
+description = "Зручний вебперегляд звіту по сторінках із клікабельними джерелами."
+logical_id = "73f33481-6fb6-4b96-931b-3eae8b12c001"
+content_hash = "sha256:37fcf312429aefcba8d6fe13e5759eda5b8982931d8cf24c85d98b2ff872a112"
+size = 18568
+mtime_ms = 1793722349992
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:432291e5-9d36-4e4b-854e-b64244ca5ee8/73f33481-6fb6-4b96-931b-3eae8b12c001/f8ab64e5-6e19-478c-92a2-3e3cb8efab4a"
+storage_version_token = "1793722549021073"
+content_type = "text/html"

@@ -14,6 +14,7 @@ import Checkout from '@/pages/checkout';
 import OrderPage from '@/pages/order';
 import TentSizePage from '@/pages/tent-size';
 import SeoLandingPage from '@/pages/seo-landing';
+import UseCasePage from '@/pages/use-case';
 import ReturnsPage, { RETURNS_PATH } from '@/pages/returns';
 import DeliveryPaymentPage, { DELIVERY_PATH } from '@/pages/delivery-payment';
 import { SiteHeader, SiteFooter } from '@/components/site-header';
@@ -176,6 +177,7 @@ function Storefront() {
           <Switch>
             <Route path="/" component={Home} />
             <Route path="/tent/:slug" component={TentSizePage} />
+            <Route path="/tenty-dlia/:slug" component={UseCasePage} />
             <Route path="/tenty/:slug" component={SeoLandingPage} />
             <Route path={RETURNS_PATH} component={ReturnsPage} />
             <Route path={DELIVERY_PATH} component={DeliveryPaymentPage} />

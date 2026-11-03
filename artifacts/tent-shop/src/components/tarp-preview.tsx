@@ -1,6 +1,6 @@
 /** Scaled top-down drawing of a tarp with eyelets about every metre and dark corners. */
-export function TarpPreview({ w, l }: { w: number; l: number }) {
-  const max = 200;
+export function TarpPreview({ w, l, maxSize = 200 }: { w: number; l: number; maxSize?: number }) {
+  const max = maxSize;
   const k = max / Math.max(w, l);
   const W = w * k, H = l * k;
   const pts: [number, number][] = [];

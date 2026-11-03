@@ -48,6 +48,13 @@ ${PHOTOS.map((p) => `    <image:image><image:loc>${origin}/photos/${p}</image:lo
     <priority>0.5</priority>
   </url>`,
     ),
+    ...["prychepa", "drov", "sina", "navisu"].map(
+      (slug) => `  <url>
+    <loc>${origin}/tenty-dlia/${slug}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>`,
+    ),
     ...sizes.map(
       (s) => `  <url>
     <loc>${origin}/tent/${sizeSlug(s.width, s.length)}</loc>

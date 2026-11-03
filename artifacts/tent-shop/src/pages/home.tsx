@@ -409,6 +409,20 @@ export default function Home() {
             ))}
           </ol>
         </div>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ['prychepa', 'Тент на причіп', 'Звірити розмір кузова й запас на кріплення'],
+            ['drov', 'Тент для дров', 'Підібрати накриття для полінниці'],
+            ['sina', 'Тент для сіна й соломи', 'Знайти розмір для штабеля'],
+            ['navisu', 'Тент для навісу', 'Полотно для підготовленого каркаса'],
+          ].map(([slug, title, text]) => (
+            <Link key={slug} href={`/tenty-dlia/${slug}`} className="group rounded-sm border-2 border-border bg-card p-4 transition hover:border-primary">
+              <span className="font-display block font-bold group-hover:text-primary">{title}</span>
+              <span className="mt-1 block text-xs text-muted-foreground">{text}</span>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">Як підібрати <ArrowRight className="h-3 w-3" /></span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* DELIVERY */}
