@@ -16,3 +16,5 @@ CRM setup text may contain the correct endpoint together with labels or a code e
 **Why:** The owner had already supplied the URL and token; a strict bare-URL parser rejected the copied setup text and led to an unnecessary repeat request.
 
 **How to apply:** Diagnose only safe metadata, never print stored values. An embedded endpoint is acceptable only when it is unambiguous and passes the same trusted-origin and API-path checks. An HTTP 401 after parsing succeeds is a separate receiving-CRM authorization issue, not evidence that the owner omitted the URL.
+
+Before attributing a 401 to a receiver defect, also check safe token-format metadata: a URL accidentally supplied as a Bearer token can produce the same error. A successfully parsed endpoint does not validate the credential. Request only the field that actually needs correction, and explain the difference between an endpoint address and an access token without revealing either stored value.
