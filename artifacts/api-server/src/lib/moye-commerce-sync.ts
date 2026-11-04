@@ -35,12 +35,12 @@ type SyncLogger = {
 };
 
 export function startMoyeCommerceSync(logger: SyncLogger): () => void {
-  const rawEndpoint = process.env.MOYE_CRM_WEBHOOK_URL?.trim();
-  const token = process.env.MOYE_CRM_TOKEN?.trim();
+  const rawBaseUrl = process.env.MOYE_CRM_BASE_URL?.trim();
+  const token = process.env.MOYE_CRM_TOKEN?.trim().replace(/^Bearer\s+/i, "");
 
-  if (!rawEndpoint || !token) {
+  if (!rawBaseUrl || !token) {
     logger.info(
-      { endpointConfigured: Boolean(rawEndpoint), tokenConfigured: Boolean(token) },
+      { endpointConfigured: Boolean(rawBaseUrl), tokenConfigured: Boolean(token) },
       "Moye commerce sync is not configured",
     );
     return () => undefined;
@@ -48,17 +48,20 @@ export function startMoyeCommerceSync(logger: SyncLogger): () => void {
 
   let endpoint: URL;
   try {
-    const withProtocol = /^https?:\/\//i.test(rawEndpoint)
-      ? rawEndpoint
-      : `https://${rawEndpoint}`;
-    endpoint = new URL(withProtocol);
+    const baseUrl = new URL(rawBaseUrl);
+    if (
+      baseUrl.protocol !== "https:" ||
+      baseUrl.username ||
+      baseUrl.password ||
+      baseUrl.search ||
+      baseUrl.hash
+    ) {
+      throw new Error("Invalid CRM base URL");
+    }
+    endpoint = new URL("/api/webhooks/commerce", baseUrl);
   } catch {
     logger.error({}, "Moye commerce sync disabled: invalid endpoint URL");
     return () => undefined;
-  }
-
-  if (endpoint.pathname === "/" || endpoint.pathname === "") {
-    endpoint.pathname = "/api/webhooks/commerce";
   }
 
   if (
@@ -86,6 +89,7 @@ export function startMoyeCommerceSync(logger: SyncLogger): () => void {
         async (tx) => {
           const variants = await tx
             .select({
+              active: tentSizesTable.active,
               stockQty: inventoryTable.stockQty,
             })
             .from(tentSizesTable)
@@ -96,8 +100,7 @@ export function startMoyeCommerceSync(logger: SyncLogger): () => void {
                 eq(inventoryTable.sizeId, tentSizesTable.id),
                 eq(inventoryTable.densityGrams, densitiesTable.grams),
               ),
-            )
-            .where(eq(tentSizesTable.active, true));
+            );
 
           const groupedOrders = await tx
             .select({
@@ -139,9 +142,10 @@ export function startMoyeCommerceSync(logger: SyncLogger): () => void {
             availableProducts: variants.filter(
               (variant) => variant.stockQty == null || variant.stockQty > 0,
             ).length,
-            // Active size/density combinations are shown in the public catalog,
-            // including variants that are temporarily out of stock.
-            availableOnStorefront: variants.length,
+            availableOnStorefront: variants.filter(
+              (variant) =>
+                variant.active && (variant.stockQty == null || variant.stockQty > 0),
+            ).length,
             costBasisConfirmed: false,
             orders: COMMERCE_STATUSES.map(
               (status) =>
@@ -170,6 +174,14 @@ export function startMoyeCommerceSync(logger: SyncLogger): () => void {
       });
 
       if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          stopped = true;
+          logger.error(
+            { status: response.status },
+            "Moye commerce sync paused: CRM did not authorize the site token",
+          );
+          return;
+        }
         logger.error(
           { status: response.status },
           "Moye commerce sync rejected; will retry",
