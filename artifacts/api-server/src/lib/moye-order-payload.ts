@@ -52,24 +52,42 @@ export function parseMoyeOrderConnection(input: {
 
   try {
     const base = new URL(input.baseUrl);
-    const url = raw.startsWith("/")
-      ? new URL(raw, base)
-      : new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
-    // Do not forward credentials or customer data to another origin.
-    if (
-      base.protocol !== "https:" ||
-      url.protocol !== "https:" ||
-      url.origin !== base.origin ||
-      url.username ||
-      url.password ||
-      url.search ||
-      url.hash ||
-      !url.pathname.startsWith("/api/") ||
-      url.pathname.replace(/\/+$/, "").endsWith("/api/webhooks/commerce")
-    ) {
-      return null;
-    }
-    return { url, token };
+    if (base.protocol !== "https:") return null;
+
+    const parseEndpoint = (value: string): URL | null => {
+      try {
+        const url = value.startsWith("/")
+          ? new URL(value, base)
+          : new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+        // Do not forward credentials or customer data to another origin.
+        if (
+          url.protocol !== "https:" ||
+          url.origin !== base.origin ||
+          url.username ||
+          url.password ||
+          url.search ||
+          url.hash ||
+          !url.pathname.startsWith("/api/") ||
+          url.pathname.replace(/\/+$/, "").endsWith("/api/webhooks/commerce")
+        ) {
+          return null;
+        }
+        return url;
+      } catch {
+        return null;
+      }
+    };
+
+    const direct = parseEndpoint(raw);
+    if (direct) return { url: direct, token };
+
+    // The CRM setup card may be copied with its label or fetch example.
+    // Accept exactly one explicit URL, still subject to the same origin/path checks.
+    // Never guess between multiple URLs or extract credentials from this text.
+    const urls = [...new Set(raw.match(/https:\/\/[^\s"'`<>\\)]+/g) ?? [])];
+    if (urls.length !== 1) return null;
+    const extracted = parseEndpoint(urls[0]);
+    return extracted ? { url: extracted, token } : null;
   } catch {
     return null;
   }

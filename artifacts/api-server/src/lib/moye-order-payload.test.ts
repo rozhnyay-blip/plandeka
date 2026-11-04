@@ -72,3 +72,24 @@ test("retry delay grows but is capped at one hour", () => {
   assert.equal(moyeOrderRetryDelay(2), 60_000);
   assert.equal(moyeOrderRetryDelay(100), 3_600_000);
 });
+
+test("recognizes a single endpoint copied with CRM setup instructions", () => {
+  const url = `${baseUrl}/api/webhooks/example-site`;
+  for (const webhookUrl of [
+    `Endpoint URL: ${url}`,
+    `await fetch("${url}", {\n method: "POST"\n});`,
+    `"${url}"`,
+  ]) {
+    assert.equal(
+      parseMoyeOrderConnection({ baseUrl, webhookUrl, token: "TEST_TOKEN" })?.url.href,
+      url,
+    );
+  }
+  for (const webhookUrl of [
+    `Endpoint: ${url}\nAnother: ${baseUrl}/api/webhooks/another-site`,
+    `Endpoint: https://other.example/api/webhooks/example-site`,
+    `Endpoint: ${baseUrl}/api/webhooks/commerce`,
+  ]) {
+    assert.equal(parseMoyeOrderConnection({ baseUrl, webhookUrl, token: "TEST_TOKEN" }), null);
+  }
+});

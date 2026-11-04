@@ -8,3 +8,11 @@ The owner clarified: “Так щоб замовленя ішли і в срм�
 **Why:** The owner explicitly clarified the required outcome after the statistics integration was discussed.
 
 **How to apply:** Treat order-level delivery as the primary integration requirement. Do not automatically backfill historical customer orders; that is a separate transfer requiring the owner's approval.
+
+## Check supplied configuration before requesting it again
+
+CRM setup text may contain the correct endpoint together with labels or a code example, rather than a bare URL. Distinguish a formatting problem from missing credentials or rejected authorization.
+
+**Why:** The owner had already supplied the URL and token; a strict bare-URL parser rejected the copied setup text and led to an unnecessary repeat request.
+
+**How to apply:** Diagnose only safe metadata, never print stored values. An embedded endpoint is acceptable only when it is unambiguous and passes the same trusted-origin and API-path checks. An HTTP 401 after parsing succeeds is a separate receiving-CRM authorization issue, not evidence that the owner omitted the URL.
