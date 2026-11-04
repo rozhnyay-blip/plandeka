@@ -28,3 +28,4 @@ channel = "stable-25_05"
 
 [userenv.shared]
 OWNER_EMAILS = "rozhnyay@gmail.com"
+MOYE_CRM_BASE_URL = "https://paniel-povidomlien-dlia-saitiv.replit.app"
