@@ -4,3 +4,4 @@
 - [SEO setup](seo.md) — prod URL hardcoded in tags; per-size pages + live sitemap/Merchant feed from catalog; FAQ markup must match page
 - [Direct checkout](direct-checkout.md) — selected tarp goes straight to the customer form, without a separate cart step
 - [Advertising economics](advertising-economics.md) — owner reports 5 UAH profit per m²; use area-based margins when discussing advertising
+- [CRM order delivery](crm-order-intent.md) — the owner wants actual new orders in the chosen CRM as well as on the site, not just aggregate statistics.

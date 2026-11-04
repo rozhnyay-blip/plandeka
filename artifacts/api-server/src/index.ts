@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { startMoyeCommerceSync } from "./lib/moye-commerce-sync";
+import { startMoyeOrderSync } from "./lib/moye-order-sync";
 
 const rawPort = process.env["PORT"];
 
@@ -24,4 +25,5 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
   startMoyeCommerceSync(logger);
+  startMoyeOrderSync(logger);
 });

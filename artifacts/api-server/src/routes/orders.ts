@@ -3,6 +3,7 @@ import { Router, type IRouter } from "express";
 import { eq, inArray } from "drizzle-orm";
 import {
   db,
+  crmOrderDeliveriesTable,
   densitiesTable,
   ordersTable,
   tentSizesTable,
@@ -19,6 +20,7 @@ import {
 } from "@workspace/api-zod";
 import { tarpArea, tarpPrice } from "../lib/pricing";
 import { deductStock, OutOfStockError } from "../lib/stock";
+import { wakeMoyeOrderSync } from "../lib/moye-order-sync";
 
 const router: IRouter = Router();
 
@@ -124,6 +126,7 @@ router.post("/orders", async (req, res): Promise<void> => {
           stockMoves,
         })
         .returning();
+      await tx.insert(crmOrderDeliveriesTable).values({ orderId: inserted.id });
       return inserted;
     });
   } catch (err) {
@@ -164,6 +167,7 @@ router.post("/orders", async (req, res): Promise<void> => {
 
   req.log.info({ orderNumber: row.orderNumber, total }, "Order created");
   res.status(201).json(CreateOrderResponse.parse(toOrderDto(row)));
+  wakeMoyeOrderSync();
 });
 
 router.get("/orders/:orderNumber", async (req, res): Promise<void> => {
