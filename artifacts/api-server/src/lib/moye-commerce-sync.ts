@@ -7,6 +7,7 @@ import {
   tentSizesTable,
   type OrderRow,
 } from "@workspace/db";
+import { normalizeMoyeToken } from "./moye-token";
 
 const COMMERCE_STATUSES = [
   "new",
@@ -36,7 +37,7 @@ type SyncLogger = {
 
 export function startMoyeCommerceSync(logger: SyncLogger): () => void {
   const rawBaseUrl = process.env.MOYE_CRM_BASE_URL?.trim();
-  const token = process.env.MOYE_CRM_TOKEN?.trim().replace(/^Bearer\s+/i, "");
+  const token = normalizeMoyeToken(process.env.MOYE_CRM_TOKEN);
 
   if (!rawBaseUrl || !token) {
     logger.info(

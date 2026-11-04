@@ -93,3 +93,17 @@ test("recognizes a single endpoint copied with CRM setup instructions", () => {
     assert.equal(parseMoyeOrderConnection({ baseUrl, webhookUrl, token: "TEST_TOKEN" }), null);
   }
 });
+
+test("uses only the credential inside a copied authorization header", () => {
+  const connection = parseMoyeOrderConnection({
+    baseUrl,
+    webhookUrl: `${baseUrl}/api/webhooks/example-site`,
+    token: '"Authorization": "Bearer TEST_ACCESS_CODE"',
+  });
+  assert.equal(connection?.token, "TEST_ACCESS_CODE");
+  assert.equal(parseMoyeOrderConnection({
+    baseUrl,
+    webhookUrl: `${baseUrl}/api/webhooks/example-site`,
+    token: `${baseUrl}/api/webhooks/example-site`,
+  }), null);
+});

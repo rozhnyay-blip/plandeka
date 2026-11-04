@@ -1,4 +1,5 @@
 import type { OrderRow } from "@workspace/db";
+import { normalizeMoyeToken } from "./moye-token";
 
 const STATUS_LABELS: Record<OrderRow["status"], string> = {
   new: "Нове",
@@ -46,7 +47,7 @@ export function parseMoyeOrderConnection(input: {
   webhookUrl?: string;
   token?: string;
 }) {
-  const token = input.token?.trim().replace(/^Bearer\s+/i, "");
+  const token = normalizeMoyeToken(input.token);
   const raw = input.webhookUrl?.trim();
   if (!raw || !token || !input.baseUrl) return null;
 
