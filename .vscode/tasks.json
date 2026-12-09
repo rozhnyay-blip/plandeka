@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PLANDEKA: Запуск для розробки (Dev)",
+      "type": "shell",
+      "command": "pnpm run pc:dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "PLANDEKA: Збірка для ПК (Build)",
+      "type": "shell",
+      "command": "pnpm run pc:build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "PLANDEKA: Продакшн-запуск (Start)",
+      "type": "shell",
+      "command": "pnpm run pc:start",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "PLANDEKA: Бекап бази даних",
+      "type": "shell",
+      "command": "pnpm run db:backup",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -50,6 +50,17 @@ Thumbs.db
 .cursor/rules/nx-rules.mdc
 .github/instructions/nx.instructions.md
 
+# Environment & secrets (NEVER commit to GitHub)
+.env
+.env.*
+!.env.example
+
+# Backups & logs
+backups/
+logs/
+*.sql
+*.dump
+
 # Replit
 .cache/
 .local/

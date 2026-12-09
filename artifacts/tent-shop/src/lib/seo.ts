@@ -1,6 +1,8 @@
 // Per-route title/robots/canonical for the SPA. Default (home) tags live in index.html.
 /** Published address. Search tags must always point here, never at the dev preview. */
-export const PROD_URL = 'https://maghazin-tientiv-plandeka.replit.app';
+export const PROD_URL = (
+  import.meta.env.VITE_SITE_URL || 'https://maghazin-tientiv-plandeka.replit.app'
+).replace(/\/+$/, '');
 
 const HOME_TITLE = 'Тент брезент купити — сіра плівка, накриття, навіс | PLANDEKA';
 const HOME_DESCRIPTION =

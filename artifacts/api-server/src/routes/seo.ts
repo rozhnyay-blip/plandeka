@@ -27,7 +27,8 @@ const esc = (s: string) =>
     .replace(/'/g, "&apos;");
 
 function originOf(req: Request) {
-  return `${req.protocol}://${req.get("host")}`;
+  const configured = process.env.SITE_URL?.trim().replace(/\/+$/, "");
+  return configured || `${req.protocol}://${req.get("host")}`;
 }
 
 router.get("/sitemap.xml", async (req, res): Promise<void> => {

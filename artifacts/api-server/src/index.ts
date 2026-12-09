@@ -1,9 +1,10 @@
+import "./lib/load-env";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { startMoyeCommerceSync } from "./lib/moye-commerce-sync";
 import { startMoyeOrderSync } from "./lib/moye-order-sync";
 
-const rawPort = process.env["PORT"];
+const rawPort = process.env["PORT"] ?? (process.env.REPL_ID ? undefined : "3000");
 
 if (!rawPort) {
   throw new Error(

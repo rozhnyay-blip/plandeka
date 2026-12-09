@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: plandeka-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plandeka
+      POSTGRES_PASSWORD: plandeka_password
+      POSTGRES_DB: plandeka
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - plandeka_pgdata:/var/lib/postgresql/data
+
+volumes:
+  plandeka_pgdata:
