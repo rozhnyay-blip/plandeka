@@ -6,4 +6,4 @@ Disallow: /order/
 Disallow: /sign-in
 Disallow: /sign-up
 
-Sitemap: https://maghazin-tientiv-plandeka.replit.app/sitemap.xml
+Sitemap: https://tenteka.com.ua/sitemap.xml

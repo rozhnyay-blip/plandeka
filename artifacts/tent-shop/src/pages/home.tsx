@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useCart, uah, photo, fmtM } from '@/lib/cart';
 import { setProductJsonLd } from '@/lib/seo';
 import { TarpPreview } from '@/components/tarp-preview';
-import { sizePath } from '@/lib/sizes';
+import { densityPath } from '@/lib/sizes';
 
 const USES = [
   ['Дрова', 'Поленниця суха до весни'],
@@ -341,11 +341,11 @@ export default function Home() {
                       <ArrowRight className="h-5 w-5 shrink-0" aria-hidden="true" />
                     </button>
                     <Link
-                      href={sizePath(sel.width, sel.length)}
+                      href={densityPath(sel.width, sel.length, activeDensity)}
                       data-testid="link-size-page"
                       className="mt-3 block text-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
                     >
-                      Усе про тент {fmtM(sel.width)}×{fmtM(sel.length)} м: вага, люверси, для чого →
+                      Усе про тент {fmtM(sel.width)}×{fmtM(sel.length)} м, {activeDensity} г/м²: вага, люверси, для чого →
                     </Link>
                     <button
                       type="button"

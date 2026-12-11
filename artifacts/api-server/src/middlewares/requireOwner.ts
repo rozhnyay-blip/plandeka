@@ -42,7 +42,13 @@ export async function resolveOwner(
 }
 
 export function getUserId(req: Request): string | null {
-  const auth = getAuth(req);
+  let auth: ReturnType<typeof getAuth>;
+  try {
+    auth = getAuth(req);
+  } catch {
+    // clerkMiddleware is not mounted (no Clerk keys configured) → anonymous.
+    return null;
+  }
   const userId =
     (auth?.sessionClaims?.userId as string | undefined) || auth?.userId;
   return userId ?? null;

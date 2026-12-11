@@ -12,7 +12,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { CountUp, Panel, Skel, num } from '@/components/admin/ui';
 import { PROD_URL } from '@/lib/seo';
-import { sizePath, sizeSeo } from '@/lib/sizes';
+import { buildTentPageSeo } from '@workspace/seo-content';
 import { fmtM, uah } from '@/lib/cart';
 import { defaultIntro } from '@/pages/seo-landing';
 
@@ -171,7 +171,12 @@ export function SeoLinks({ sizes, loading, i }: { sizes: Size[]; loading: boolea
   const [form, setForm] = useState<Draft | null>(null);
   const [removing, setRemoving] = useState<SeoPage | null>(null);
   const list = pages.data ?? [];
-  const total = 1 + sizes.length + list.length;
+  // Densities come from the sizes' price rows, so the preview always matches the catalog.
+  const densities = [...new Set(sizes.flatMap((s) => s.prices.map((p) => p.densityGrams)))].sort((a, b) => a - b).map((grams) => ({ grams }));
+  const sizePages = sizes.flatMap((s) =>
+    [null, ...s.prices.map((p) => p.densityGrams)].map((grams) => ({ s, seo: buildTentPageSeo({ size: s, sizes, densities, grams, origin: PROD_URL }) })),
+  );
+  const total = 1 + sizePages.length + list.length;
 
   const copy = async (text: string) => {
     try {
@@ -205,7 +210,7 @@ export function SeoLinks({ sizes, loading, i }: { sizes: Size[]; loading: boolea
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <Stat tone="primary" label="Усього посилань" value={loading || pages.isLoading ? 0 : total} testId="stat-links-total" />
         <Stat label="Головна" value={1} testId="stat-links-home" />
-        <Stat label="Сторінки розмірів" value={sizes.length} testId="stat-links-sizes" />
+        <Stat label="Сторінки розмірів" value={sizePages.length} testId="stat-links-sizes" />
         <Stat label="Ваші сторінки" value={list.length} testId="stat-links-custom" />
       </div>
 
@@ -244,20 +249,22 @@ export function SeoLinks({ sizes, loading, i }: { sizes: Size[]; loading: boolea
         </div>
       )}
 
-      <h3 className="mt-6 text-xs font-extrabold uppercase tracking-[0.16em]">Сторінки розмірів · {sizes.length}</h3>
-      <p className="mt-0.5 text-xs text-muted-foreground">Створюються самі для кожного розміру зі складу</p>
+      <h3 className="mt-6 text-xs font-extrabold uppercase tracking-[0.16em]">Сторінки розмірів · {sizePages.length}</h3>
+      <p className="mt-0.5 text-xs text-muted-foreground">Створюються самі: для кожного розміру — загальна сторінка й окрема сторінка під кожну щільність</p>
       {loading ? (
         <div className="mt-3 space-y-3">{Array.from({ length: 3 }).map((_, k) => <Skel key={k} className="h-24" />)}</div>
       ) : (
         <div className="divide-y divide-border">
-          {sizes.map((s) => {
-            const path = sizePath(s.width, s.length);
-            const { title, description } = sizeSeo(s);
+          {sizePages.map(({ s, seo }) => {
+            const own = seo.siblings.find((x) => x.active);
+            const id = seo.grams == null ? String(s.id) : `${s.id}-${seo.grams}`;
             return (
-              <div key={s.id} className="grid gap-3 py-4 md:grid-cols-[1fr_auto] md:items-center" data-testid={`row-seo-size-${s.id}`}>
-                <Snippet path={path} title={title} description={description}
-                  meta={`${s.prices.map((p) => `${p.densityGrams} г/м²: ${uah(p.price)}`).join(' · ')} · ${s.prices.some((p) => p.available) ? 'В наявності' : 'Немає'}`} />
-                <LinkTools path={path} query={`тент ${fmtM(s.width)}х${fmtM(s.length)}`} id={String(s.id)} onCopy={copy} />
+              <div key={seo.path} className={`grid gap-3 py-4 md:grid-cols-[1fr_auto] md:items-center ${seo.grams != null ? 'md:pl-6' : ''}`} data-testid={`row-seo-size-${id}`}>
+                <Snippet path={seo.path} title={seo.title} description={seo.description}
+                  meta={own
+                    ? `${seo.grams} г/м²: ${uah(own.price)} · ${own.available ? 'В наявності' : 'Немає'}`
+                    : `${s.prices.map((p) => `${p.densityGrams} г/м²: ${uah(p.price)}`).join(' · ')} · ${s.prices.some((p) => p.available) ? 'В наявності' : 'Немає'}`} />
+                <LinkTools path={seo.path} query={`тент ${fmtM(s.width)}х${fmtM(s.length)}${seo.grams != null ? ` ${seo.grams}` : ''}`} id={id} onCopy={copy} />
               </div>
             );
           })}

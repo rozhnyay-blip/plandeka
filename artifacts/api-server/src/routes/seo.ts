@@ -4,6 +4,7 @@ import { db, seoPagesTable } from "@workspace/db";
 import { GetSeoPageResponse } from "@workspace/api-zod";
 import { loadCatalog } from "./catalog";
 import { serializePage } from "../lib/seo-pages";
+import { densityLabel, densityPath, sizePath, sizeSlug } from "@workspace/seo-content";
 
 /**
  * Search-engine endpoints built from the live catalog, so every active size
@@ -13,9 +14,6 @@ const router: IRouter = Router();
 
 const PHOTOS = ["IMG_9193.jpeg", "IMG_9156.jpeg", "IMG_9192.jpeg", "IMG_9202.jpeg"];
 
-/** Must match sizeSlug() in the storefront (src/lib/sizes.ts). */
-const fmt = (n: number) => String(n).replace(".", "-");
-const sizeSlug = (w: number, l: number) => `${fmt(w)}x${fmt(l)}`;
 const human = (n: number) => String(n).replace(".", ",");
 
 const esc = (s: string) =>
@@ -35,6 +33,7 @@ router.get("/sitemap.xml", async (req, res): Promise<void> => {
   const origin = originOf(req);
   const { sizes } = await loadCatalog();
   const pages = await db.select().from(seoPagesTable);
+  const image = `    <image:image><image:loc>${origin}/photos/IMG_9193.jpeg</image:loc></image:image>`;
   const urls = [
     `  <url>
     <loc>${origin}/</loc>
@@ -58,11 +57,22 @@ ${PHOTOS.map((p) => `    <image:image><image:loc>${origin}/photos/${p}</image:lo
     ),
     ...sizes.map(
       (s) => `  <url>
-    <loc>${origin}/tent/${sizeSlug(s.width, s.length)}</loc>
+    <loc>${origin}${sizePath(s.width, s.length)}</loc>
     <changefreq>weekly</changefreq>
     <priority>${s.popular ? "0.9" : "0.8"}</priority>
-    <image:image><image:loc>${origin}/photos/IMG_9193.jpeg</image:loc></image:image>
+${image}
   </url>`,
+    ),
+    // One page per size × density (/tent/3x4-120, /tent/3x4-160).
+    ...sizes.flatMap((s) =>
+      s.prices.map(
+        (p) => `  <url>
+    <loc>${origin}${densityPath(s.width, s.length, p.densityGrams)}</loc>
+    <changefreq>weekly</changefreq>
+    <priority>${s.popular ? "0.8" : "0.7"}</priority>
+${image}
+  </url>`,
+      ),
     ),
     ...pages.map(
       (p) => `  <url>
@@ -95,14 +105,15 @@ router.get("/merchant-feed.xml", async (req, res): Promise<void> => {
       const slug = sizeSlug(s.width, s.length);
       const dims = `${human(s.width)}×${human(s.length)} м`;
       const weightKg = Math.round(((s.area * p.densityGrams) / 1000) * 10) / 10;
-      const title = `Тент брезент ${dims}, ${p.densityGrams} г/м² — сірий, з люверсами, PLANDEKA`;
+      const strong = densityLabel(p.densityGrams, densities) === "посилений";
+      const title = `${strong ? "Посилений тент" : "Тент"} брезент ${dims}, ${p.densityGrams} г/м² — сірий, з люверсами, PLANDEKA`;
       const description = `Сірий тент (брезент) PLANDEKA ${dims}, площа ${human(s.area)} м², щільність ${p.densityGrams} г/м²${d ? ` («${d.title}»)` : ""}. Металеві люверси по периметру приблизно кожен метр, посилені кути, не пропускає воду. Тканий армований поліетилен (тентове полотно), новий, з Польщі. Для накриття дров, сіна, авто, причепа або як навіс. Доставка Новою Поштою по Україні, оплата при отриманні.`;
       return `    <item>
       <g:id>PLD-${slug}-${p.densityGrams}</g:id>
       <g:item_group_id>PLD-${slug}</g:item_group_id>
       <g:title>${esc(title)}</g:title>
       <g:description>${esc(description)}</g:description>
-      <g:link>${origin}/tent/${slug}?d=${p.densityGrams}</g:link>
+      <g:link>${origin}${densityPath(s.width, s.length, p.densityGrams)}</g:link>
       <g:image_link>${origin}/photos/IMG_9193.jpeg</g:image_link>
 ${PHOTOS.slice(1).map((ph) => `      <g:additional_image_link>${origin}/photos/${ph}</g:additional_image_link>`).join("\n")}
       <g:availability>${p.available ? "in_stock" : "out_of_stock"}</g:availability>

@@ -12,10 +12,28 @@ import {
 } from "./middlewares/clerkProxyMiddleware";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { tentPageHandler } from "./lib/tent-pages";
 
 const app: Express = express();
 
 app.set("trust proxy", true);
+
+// One host for search engines: www.<domain> → <domain> (from SITE_URL).
+app.use((req, res, next) => {
+  const site = process.env.SITE_URL?.trim();
+  if (site && req.hostname.startsWith("www.")) {
+    try {
+      const target = new URL(site);
+      if (req.hostname === `www.${target.hostname}`) {
+        res.redirect(301, `${target.origin}${req.originalUrl}`);
+        return;
+      }
+    } catch {
+      // Malformed SITE_URL — serve as usual.
+    }
+  }
+  next();
+});
 
 app.use(
   pinoHttp({
@@ -49,16 +67,30 @@ app.use(cors({ credentials: true, origin: true }));
 app.use(express.json({ limit: "200kb" }));
 app.use(express.urlencoded({ extended: true }));
 
-app.use(
-  clerkMiddleware((req) => ({
-    publishableKey: useClerkProxy
-      ? publishableKeyFromHost(
-          getClerkProxyHost(req) ?? "",
-          process.env.CLERK_PUBLISHABLE_KEY,
-        )
-      : process.env.CLERK_PUBLISHABLE_KEY,
-  })),
-);
+// Local/self-hosted runs may not have real Clerk keys yet (placeholders from
+// .env.example). Skip Clerk then so the public storefront API still works;
+// owner-only routes stay protected because requireOwner cannot authenticate.
+const clerkConfigured =
+  useClerkProxy ||
+  (Boolean(process.env.CLERK_SECRET_KEY) &&
+    !/replace_me/.test(process.env.CLERK_PUBLISHABLE_KEY ?? "replace_me"));
+
+if (clerkConfigured) {
+  app.use(
+    clerkMiddleware((req) => ({
+      publishableKey: useClerkProxy
+        ? publishableKeyFromHost(
+            getClerkProxyHost(req) ?? "",
+            process.env.CLERK_PUBLISHABLE_KEY,
+          )
+        : process.env.CLERK_PUBLISHABLE_KEY,
+    })),
+  );
+} else {
+  logger.warn(
+    "Clerk keys are not configured — owner sign-in (/admin) is disabled.",
+  );
+}
 
 app.use("/api", router);
 
@@ -124,20 +156,20 @@ if (shouldServeStatic) {
 
     const indexHtmlPath = path.join(publicDir, "index.html");
     const rawIndexHtml = fs.readFileSync(indexHtmlPath, "utf8");
+    const siteUrl = process.env.SITE_URL?.trim().replace(/\/+$/, "");
+    const indexHtml = siteUrl
+      ? rawIndexHtml.replaceAll("https://tenteka.com.ua", siteUrl)
+      : rawIndexHtml;
+
+    // Size hubs and density pages get their own tags, JSON-LD and content.
+    app.get("/tent/:slug", tentPageHandler(indexHtml, publicOrigin));
 
     app.use((req, res, next) => {
       if (req.method !== "GET" || req.path.startsWith("/api")) {
         next();
         return;
       }
-      const siteUrl = process.env.SITE_URL?.trim().replace(/\/+$/, "");
-      const html = siteUrl
-        ? rawIndexHtml.replaceAll(
-            "https://maghazin-tientiv-plandeka.replit.app",
-            siteUrl,
-          )
-        : rawIndexHtml;
-      res.type("text/html; charset=utf-8").send(html);
+      res.type("text/html; charset=utf-8").send(indexHtml);
     });
   }
 }

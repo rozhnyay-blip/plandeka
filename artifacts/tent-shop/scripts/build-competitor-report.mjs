@@ -131,8 +131,8 @@ const pages = [
       {
         heading: 'Джерела',
         sources: [
-          ['PLANDEKA — магазин і каталог', 'https://maghazin-tientiv-plandeka.replit.app/'],
-          ['PLANDEKA — sitemap', 'https://maghazin-tientiv-plandeka.replit.app/api/sitemap.xml'],
+          ['PLANDEKA — магазин і каталог', 'https://tenteka.com.ua/'],
+          ['PLANDEKA — sitemap', 'https://tenteka.com.ua/api/sitemap.xml'],
           ['Tarpaulin — головна', 'https://tarpaulin.com.ua/ua/'],
           ['Tarpaulin — тенти 120 г/м²', 'https://tarpaulin.com.ua/ua/g5791353-tenty-plotnye-mocne'],
           ['Tarpaulin — тенти 160 г/м²', 'https://tarpaulin.com.ua/ua/g1196916-tenty-super-mocne'],
